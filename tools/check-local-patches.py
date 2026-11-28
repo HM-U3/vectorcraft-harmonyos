@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+本地补丁核对 —— 从上游拉新版本、或者大改宿主之后跑一遍。
+
+只做字符串锚点核对：逐条确认 docs/local-patches.md 里那些"丢了会重新坏掉"的
+本地改动还在不在原位。不改文件、不联网、不依赖第三方库。
+
+用法：
+    python tools/check-local-patches.py            # 在工程根执行
+    python tools/check-local-patches.py -v         # 额外打印每条命中的锚点
+
+退出码：0 全部在位；1 有补丁丢失或被抹掉。
+
+说明：
+- 锚点用字符串而不是行号，行号每次改代码都会漂。
+- 脚本通过不代表功能正确（例如滚轮取反方向对了但幅度改错它看不出来），
+  它拦的是"整条补丁被重写掉了"这种事故。功能验证见文档里每条的「验证」行。
+- engine-zh.patch 只能确认文件存在；能不能打上要对着源码树跑
+  `git apply --check`，脚本最后会提醒。
+"""
+
+import io
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+HOST = "engine/vectorcraft-ohos/src/lib.rs"
+EUI = "entry/src/main/ets/pages/Index.ets"
+PROFILE = "build-profile.json5"
+GITIGNORE = ".gitignore"
+PATCH = "tools/build_engine_zh/engine-zh.patch"
+DOC = "docs/local-patches.md"
+
+# must: 必须全部出现；forbid: 一个都不能出现（防止"优化"回来）
+CHECKS = [
+    ("P1", "触摸双报 Event::Touch（拖内容滚动的前提）", HOST, [
+        "const TOUCH_DEVICE: egui::TouchDeviceId",
+        "const TOUCH_FINGER: egui::TouchId",
+        "finger: Option<egui::TouchId>",
+        "egui::Event::Touch {",
+    ], []),
+    ("P2", "抬起后下一帧补 PointerGone（防一按就窜）", HOST, [
+        "let mut pending_gone = false;",
+        "events.push(egui::Event::PointerGone);",
+        "pending_gone |= matches!(kind, TouchKind::Up | TouchKind::Cancel)",
+    ], []),
+    ("P3", "关掉自动切触控工作区", HOST, [
+        "session.prefs.touch_workspace = false;",
+    ], []),
+    ("P4", "软键盘看两路输入（egui 控件 + 文字工具插入符）", HOST, [
+        "ctx.egui_wants_keyboard_input() || app.session.tool_wants_text()",
+    ], []),
+    ("P5", "滚轮只取反 Y", EUI, [
+        "native.wheel(dx * 2.6, -dy * 2.6",
+    ], ["native.wheel(dx * 2.6, dy * 2.6"]),
+    # 注释里会提到这个参数名，只看真正的参数写法（`fileSuffixFilters:` / `fileSuffixFilters =`）
+    ("P6", "选择器不再传 fileSuffixFilters", EUI, [
+        "viewPicker.select({ maxSelectNumber: 1 })",
+    ], ["fileSuffixFilters:", "fileSuffixFilters ="]),
+    ("P7", "打开位图走 openFile，不当置入", EUI, [
+        "place ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes)",
+    ], ["place || !isDoc"]),
+    ("P8", "不支持格式的提示文案", EUI, [
+        "不支持该文件格式（或文件已损坏）",
+    ], []),
+    ("P9", "IME 焦点双次请求 + onAppear 兜底", EUI, [
+        "this.focusIme(50);",
+        "this.focusIme(240);",
+        ".onAppear(() => {",
+    ], []),
+]
+
+# 配置类：只提示，不算未通过（换台机器 clone 下来本来就是另一套配置）
+SOFT_CHECKS = [
+    ("C1", "单工程双 product（本机签名版）", PROFILE, ["\"market\"", "applyToProducts"], []),
+    ("C2", "引擎 so 不入库", GITIGNORE, ["entry/libs/**/*.so"], []),
+    ("C3", "版本号字段在", "AppScope/app.json5", ["versionName", "versionCode"], []),
+]
+
+
+def read(rel):
+    full = os.path.join(ROOT, rel)
+    if not os.path.exists(full):
+        return None
+    with io.open(full, "r", encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def check(item, verbose):
+    ident, title, rel, must, forbid = item
+    text = read(rel)
+    if text is None:
+        return "FAIL", "%s %s" % (ident, title), "文件不存在：" + rel, []
+    miss = [m for m in must if m not in text]
+    hit_forbid = [f for f in forbid if f in text]
+    notes = []
+    if verbose:
+        notes = ["命中 " + m for m in must if m in text]
+    if miss:
+        detail = "缺 %d 处锚点：%s" % (len(miss), " | ".join(miss))
+        if hit_forbid:
+            detail += "；另有不该出现的：" + " | ".join(hit_forbid)
+        return "FAIL", "%s %s" % (ident, title), detail, notes
+    if hit_forbid:
+        return "FAIL", "%s %s" % (ident, title), "出现不该有的代码：" + " | ".join(hit_forbid), notes
+    return "PASS", "%s %s" % (ident, title), "%d/%d 锚点在位" % (len(must), len(must)), notes
+
+
+def main(argv):
+    verbose = "-v" in argv or "--verbose" in argv
+
+    patch_text = read(PATCH)
+    doc_text = read(DOC)
+    results = []
+
+    if doc_text is None:
+        results.append(("FAIL", "清单文档", "找不到 " + DOC + "，先把它从仓库恢复", []))
+    if patch_text is None:
+        results.append(("FAIL", "P10 中文补丁", "找不到 " + PATCH, []))
+    elif len(patch_text) < 2000:
+        results.append(("FAIL", "P10 中文补丁", "%s 只有 %d 字节，像是被清空了" % (PATCH, len(patch_text)), []))
+    else:
+        results.append(("PASS", "P10 中文补丁文件", "%d 字节；落点是否还打得上要对着源码树跑 "
+                        "git apply --check" % len(patch_text), []))
+
+    for item in CHECKS:
+        results.append(check(item, verbose))
+
+    soft = []
+    for item in SOFT_CHECKS:
+        level, title, detail, notes = check(item, verbose)
+        soft.append((level, title, detail, notes))
+
+    order = {"FAIL": 0, "PASS": 1}
+    results.sort(key=lambda r: order.get(r[0], 2))
+    mark = {"FAIL": "[丢失]", "PASS": "[在位]"}
+    for level, title, detail, notes in results:
+        line = "%s %s" % (mark[level], title)
+        if detail:
+            line += "：" + detail
+        print(line)
+        for n in notes:
+            print("         " + n)
+        if level == "FAIL":
+            print("         -> 对照 docs/local-patches.md 恢复这条，别按新代码重写")
+
+    print("")
+    soft_fail = [s for s in soft if s[0] == "FAIL"]
+    if soft:
+        print("本机配置（不算未通过）：")
+        for level, title, detail, _ in soft:
+            print("  %s %s：%s" % ("[注意]" if level == "FAIL" else "[在位]", title, detail))
+        print("")
+
+    fails = sum(1 for r in results if r[0] == "FAIL")
+    print("补丁通过 %d 项，丢失 %d 项。" % (len(results) - fails, fails))
+    if fails:
+        print("有本地补丁丢了。按 docs/local-patches.md 恢复后再编 so / 打包。")
+        return 1
+    if soft_fail:
+        print("补丁都在。上面本机配置的注意项按需处理（C1 关系到发布签名）。")
+    else:
+        print("本地补丁全部在位。别忘了真机回归：菜单拖动、滚轮方向、画布打字、PSD 打开。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

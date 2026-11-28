@@ -212,6 +212,16 @@ python tools/check-before-publish.py      # 命中任一项即以退出码 1 结
 它扫的是：签名配置目录 `signingConfigs`、`storePassword` / `keyPassword` / `keyAlias`、
 证书文件后缀（`.p7b` / `.p12` / `certpath`），以及 Windows / macOS / Linux 的**本机绝对路径**。
 
+### 5.1 本地补丁核对（每次对齐上游之后必跑）
+
+```bash
+python tools/check-local-patches.py      # 有补丁丢失即以退出码 1 结束
+```
+
+触摸事件、`PointerGone`、滚轮方向、打开文件分流、IME 焦点、系统字库回退这几处都是本地补丁，
+重新对齐上游时最容易在"照新代码重写"里被抹掉，症状又都像上游 bug，所以专门列了一份
+清单：[`local-patches.md`](local-patches.md) ——每条写了锚点、丢了会怎样、怎么验。
+
 ---
 
 ## 6. 构建链路验证（DevEco Studio 6.1.1 / hvigor 6.24.4）
