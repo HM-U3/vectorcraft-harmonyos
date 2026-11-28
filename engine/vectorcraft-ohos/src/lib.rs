@@ -355,9 +355,27 @@ fn write_export(base: Option<&Path>, path: &str, bytes: &[u8]) -> Result<(), Str
     Ok(())
 }
 
+/// 触摸屏的固定标识。ArkTS 只报第一根手指，一个设备 + 一个手指 id 就够。
+const TOUCH_DEVICE: egui::TouchDeviceId = egui::TouchDeviceId(0);
+const TOUCH_FINGER: egui::TouchId = egui::TouchId(0);
+
 /// 把一个按下/移动/抬起翻成 egui 的指针事件。触摸固定走主键，鼠标带上真实按键
 /// （右键要能弹出引擎自己的上下文菜单）。
-fn pointer(events: &mut Vec<egui::Event>, kind: TouchKind, button: egui::PointerButton, pos: Pos2) {
+///
+/// 触摸还要**额外**上报 [`egui::Event::Touch`]（egui 文档要求触摸屏两者都报）：egui 只有
+/// 收到过 Touch 事件才会把 `has_touch_screen()` 翻成真，而所有 `ScrollArea` 的
+/// 「拖内容滚动」默认挂在它上面（`DragScroll::OnTouch`）—— 缺了这条，菜单、下拉列表、
+/// 侧栏面板都只能去抓那 6px 的滚动条，手指在列表上滑动毫无反应。
+fn pointer(events: &mut Vec<egui::Event>, kind: TouchKind, button: egui::PointerButton, pos: Pos2, finger: Option<egui::TouchId>) {
+    if let Some(id) = finger {
+        let phase = match kind {
+            TouchKind::Down => egui::TouchPhase::Start,
+            TouchKind::Move => egui::TouchPhase::Move,
+            TouchKind::Up => egui::TouchPhase::End,
+            TouchKind::Cancel => egui::TouchPhase::Cancel,
+        };
+        events.push(egui::Event::Touch { device_id: TOUCH_DEVICE, id, phase, pos, force: None });
+    }
     match kind {
         TouchKind::Down => {
             events.push(egui::Event::PointerMoved(pos));
@@ -449,13 +467,21 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     surface.configure(&device, &config);
 
     let ctx = Context::default();
-    let mut app = VectorcraftApp::new(EngineSession::new(), build_services());
+    let mut session = EngineSession::new();
+    // 我们把触摸如实上报成 Touch 事件（见 pointer），于是 egui 认这是一块触摸屏，引擎就会
+    // 自动把工作区切成为触屏设计的「触控」——它会把对齐面板浮在画布上，和桌面版那套
+    // 用户已经用惯的布局差很多。这里只关掉「自动切」，拖内容滚动照旧；想在偏好设置里
+    // 打开「启用触控工作区」也仍然有效（`sync_touch_workspace` 看的是这份 prefs）。
+    session.prefs.touch_workspace = false;
+    let mut app = VectorcraftApp::new(session, build_services());
     logi!("[vectorcraft-ohos] surface {}x{} @{dpi:.2}x, {format:?}, present {present_mode:?}", width, height);
 
     let renderer = Arc::new(egui::mutex::RwLock::new(egui_wgpu::Renderer::new(&device, format, egui_wgpu::RendererOptions::default())));
 
     let mut frames: u64 = 0;
     let mut skipped: u64 = 0;
+    // 上一帧有手指抬起，下一帧要给 egui 补一个 `PointerGone`（见事件循环里的说明）。
+    let mut pending_gone = false;
 
     'render: loop {
         loop {
@@ -475,10 +501,23 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
         }
 
         let mut events: Vec<egui::Event> = Vec::new();
+        // 上一帧触摸抬起过：先告诉 egui 指针已经离开。egui 的 `pointer.delta()` 是「本帧位置
+        // − 上一帧位置」，而手指抬起后它的指针仍停在旧处，下一次按下（常常离得很远）就会把
+        // 这一段距离算成一帧内的大位移；触摸屏上 ScrollArea 的「拖内容滚动」正吃这个 delta，
+        // 于是手指刚碰上去列表就自己窜一段、还带橡皮筋回弹。清掉旧位置后按下那帧的 delta 才是 0。
+        // 只能晚一帧发：抬起那一帧要是没了 interact_pos，点外部关闭下拉/浮层的判定会失效。
+        if pending_gone {
+            events.push(egui::Event::PointerGone);
+            pending_gone = false;
+        }
         for ev in input().lock().unwrap().drain(..) {
             match ev {
-                InputEvent::Touch { kind, pos } => pointer(&mut events, kind, egui::PointerButton::Primary, pos),
-                InputEvent::Mouse { kind, button, pos } => pointer(&mut events, kind, button, pos),
+                InputEvent::Touch { kind, pos } => {
+                    // 抬起/取消后的下一帧补一个 PointerGone（见上）。
+                    pending_gone |= matches!(kind, TouchKind::Up | TouchKind::Cancel);
+                    pointer(&mut events, kind, egui::PointerButton::Primary, pos, Some(TOUCH_FINGER))
+                }
+                InputEvent::Mouse { kind, button, pos } => pointer(&mut events, kind, button, pos, None),
                 InputEvent::Wheel { delta, modifiers } => events.push(egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     delta,
