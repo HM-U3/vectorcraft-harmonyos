@@ -558,8 +558,12 @@ struct Index {
       return;
     }
     this.lastAxisKey = key;
+    // ArkUI 的垂直轴是屏幕坐标方向：滚轮向下为正。egui 的滚轮量继承桌面 OS 惯例，
+    // 正值表示向上滚（egui-winit 直接透传 winit 的「远离用户为正」，ScrollArea 里是
+    // offset -= delta），所以只有 Y 要取反。X 两边同为向右为正，不取反。
+    // 乘 2.6 是把 ArkUI 的 vp 步长放大到 egui 上合适的手感。
     try {
-      native.wheel(dx * 2.6, dy * 2.6, this.ctrlDown, this.shiftDown, this.altDown);
+      native.wheel(dx * 2.6, -dy * 2.6, this.ctrlDown, this.shiftDown, this.altDown);
     } catch (err) {
       console.error('[VectorCraft] native.wheel 异常: ' + JSON.stringify(err));
     }
