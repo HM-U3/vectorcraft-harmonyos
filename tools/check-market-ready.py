@@ -158,12 +158,28 @@ def check_build_profile(app):
     signing = body.get("signingConfigs", [])
 
     # 1. 签名档
+    #
+    # 单工程双 product 时（signingConfigs = [default(调试), market(发布)]），
+    # 不能用 signingConfigs[0] 判定 —— 它是调试签名，必然误报。
+    # 只检查「非 default 的 product 所引用的那个签名」，那才是要上架的那套。
+    market_products = [p for p in products if p.get("name") not in (None, "default")]
+    if market_products:
+        wanted = set(p.get("signingConfig") for p in market_products if p.get("signingConfig"))
+        targets = [s for s in signing if s.get("name") in wanted]
+    else:
+        targets = list(signing)
+
     if not signing:
         add("FAIL", "未配置签名", "signingConfigs 为空",
             "上架包必须有签名。AGC → 证书管理 生成发布证书与发布 Profile 后，"
             "在 DevEco Project Structure → Signing Configs 里配好")
+    elif market_products and not targets:
+        add("FAIL", "上架 product 没绑定签名",
+            "product(s) %s 缺少 signingConfig" % [p.get("name") for p in market_products],
+            "单工程双 product 时，上架 product 必须指向发布签名那一条，"
+            "例如 \"signingConfig\": \"market\"")
     else:
-        for item in signing:
+        for item in targets:
             material = item.get("material", {})
             alias = str(material.get("keyAlias", ""))
             profile = str(material.get("profile", ""))
@@ -187,18 +203,20 @@ def check_build_profile(app):
                 add("WARN", "签名口令以密文形式写在本机配置里",
                     "", "不要提交到仓库；换机器要重新配签名")
 
-    # 2. product 绑定
-    bound = False
-    for p in products:
-        if p.get("signingConfig"):
-            bound = True
-    if signing and not bound:
-        add("FAIL", "签名没绑定到 product",
-            "products[0] 缺少 signingConfig",
-            "只写 signingConfigs 不会生效，必须加 \"signingConfig\": \"default\"，"
-            "否则打出未签名 HAP（安装报 9568320）")
-    elif signing and bound:
-        add("PASS", "签名已绑定到 product")
+    # 2. product 绑定（未绑定的情况上面第 1 段已经报过 FAIL，这里只补 PASS）
+    if market_products:
+        if targets:
+            add("PASS", "签名已绑定到上架 product", " -> ".join(
+                "%s:%s" % (p.get("name"), p.get("signingConfig")) for p in market_products))
+    else:
+        bound = any(p.get("signingConfig") for p in products)
+        if signing and not bound:
+            add("FAIL", "签名没绑定到 product",
+                "products[0] 缺少 signingConfig",
+                "只写 signingConfigs 不会生效，必须加 \"signingConfig\": \"default\"，"
+                "否则打出未签名 HAP（安装报 9568320）")
+        elif signing and bound:
+            add("PASS", "签名已绑定到 product")
 
     # 3. release 构建模式
     modes = [m.get("name") for m in body.get("buildModeSet", [])]

@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { picker, fileIo as fs } from '@kit.CoreFileKit';
+import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { i18n } from '@kit.LocalizationKit';
 import display from '@ohos.display';
@@ -28,6 +29,38 @@ struct Index {
   private busy: boolean = false;
   /** 导出文件名 → 用户上次选定的保存位置，第二次保存不再弹框。 */
   private savedTo: Map<string, string> = new Map();
+
+  // ------------------------------------------------------------------
+  // 文件格式能力：引擎能解什么、系统能解什么
+  // ------------------------------------------------------------------
+
+  /** 引擎（Rust 的 image crate）自己就能解的位图后缀，字节原样透传即可。 */
+  private static readonly NATIVE_BITMAP_EXTS: string[] =
+    ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'tga', 'psd'];
+
+  /**
+   * 引擎能「打开」的矢量文档后缀 —— 必须与引擎格式表一致（`fileio::formats::FILE_FORMATS`
+   * 里 `read: true` 且 `raster: false` 的那些），这些走 openFile，其余一律按位图置入。
+   *
+   * EPS 排在前面是因为一个 PDF 兼容的 `.ai` 内部其实也是 PostScript，引擎按内容判断。
+   * `psd` 不算文档：引擎把它当位图（raster），置入才对。
+   */
+  private static readonly DOC_EXTS: string[] =
+    ['vc', 'json', 'svg', 'svgz', 'pdf', 'ai', 'ait', 'eps', 'epsf', 'vctemplate', 'dxf', 'emf', 'wmf'];
+
+  /** 中转位图的最长边：手机照片动辄 6000 px，全尺寸解码在平板上要吃掉几百 MB。 */
+  private static readonly BITMAP_MAX_SIDE: number = 4096;
+
+  /**
+   * 系统选择器的后缀过滤项。
+   *
+   * 写成 `描述|.a,.b` 时**一个选项里就包含多种后缀** —— 「PNG 和 JPG 放在一起显示」
+   * 靠的就是这个写法（见 @ohos.file.picker.d.ts 的 fileSuffixFilters 说明）。
+   * 该参数另有一条硬约束：整个数组不能超过 100 字符，所以只列常用格式
+   * （当前 77 字符 / 85 UTF-8 字节，两种口径都在限内）。
+   */
+  private static readonly FILTER_DOCS: string = '文档|.vc,.svg,.json,.eps,.epsf,.pdf,.ai';
+  private static readonly FILTER_IMAGES: string = '图片|.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic';
 
   @StorageProp('engineState') engineState: string = AppConstants.STATE_IDLE;
   @StorageProp('engineMessage') engineMessage: string = '';
@@ -132,8 +165,7 @@ struct Index {
 
   onSaveStatus(): void {
     if (this.saveStatus.length > 0) {
-      const saved: boolean = this.saveStatus.indexOf('已保存') === 0;
-      this.toast(saved ? this.saveStatus + '（已加入最近文件）' : this.saveStatus);
+      this.toast(this.saveStatus);
     }
   }
 
@@ -268,7 +300,12 @@ struct Index {
     }, 80);
   }
 
-  /** 引擎要弹系统选择器：读出字节交给 Rust。`place` 为真时是「置入」而非「打开」。 */
+  /**
+   * 引擎要弹系统选择器：读出字节交给 Rust。
+   *
+   * `place` 为真时是「置入」。从「打开」选到位图也会自动转成置入 ——
+   * 引擎的 openFile 只认矢量文档，把位图喂进去只会解析失败。
+   */
   private async pickOpen(place: boolean): Promise<void> {
     if (this.busy) {
       return;
@@ -276,27 +313,158 @@ struct Index {
     this.busy = true;
     try {
       const viewPicker = new picker.DocumentViewPicker(this.getUIContext().getHostContext() as common.Context);
-      const uris: string[] = await viewPicker.select({
-        maxSelectNumber: 1,
-        fileSuffixFilters: ['.svg', '.vc', '.json']
-      });
+      let uris: string[] = [];
+      try {
+        uris = await viewPicker.select({
+          maxSelectNumber: 1,
+          fileSuffixFilters: Index.filtersFor(place)
+        });
+      } catch (pickerErr) {
+        // 不同系统版本对 fileSuffixFilters 的长度口径不一（整组 ≤ 100 字符）：
+        // 被拒时退回最短的后缀列表再试一次，宁可少几个格式，也不要让选择器打不开。
+        console.warn('[VectorCraft] 过滤器被拒，降级重试: ' + JSON.stringify(pickerErr));
+        uris = await viewPicker.select({
+          maxSelectNumber: 1,
+          fileSuffixFilters: ['.vc', '.svg', '.eps', '.pdf', '.png', '.jpg']
+        });
+      }
       if (uris.length === 0) {
         return;
       }
       const uri: string = uris[0];
-      const name: string = uri.split('/').pop() ?? 'drawing.svg';
-      const file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
-      const size: number = fs.statSync(file.fd).size;
-      const buffer: ArrayBuffer = new ArrayBuffer(size);
-      fs.readSync(file.fd, buffer);
-      fs.closeSync(file);
-      const ok: boolean = place ? native.placeFile(name, buffer) : native.openFile(name, buffer);
-      console.info('[VectorCraft] ' + (place ? 'placeFile ' : 'openFile ') + name + ' ' + size + 'B -> ' + ok);
+      const name: string = Index.fileNameOf(uri);
+      const ext: string = Index.extOf(name);
+      const isDoc: boolean = Index.DOC_EXTS.indexOf(ext) >= 0;
+      const isNativeBitmap: boolean = Index.NATIVE_BITMAP_EXTS.indexOf(ext) >= 0;
+
+      let payload: ArrayBuffer | undefined = undefined;
+      let sendName: string = name;
+      if (!isDoc && !isNativeBitmap) {
+        // 引擎不认识的后缀（iPhone HEIC、无后缀…）：先让系统解成 JPEG。
+        payload = await this.decodeWithSystem(uri, name);
+        if (payload === undefined) {
+          return; // decodeWithSystem 已经提示过原因
+        }
+        // 后缀换成 .jpg：置入对话框显示的是这个名字，堆成 photo.heic.jpg 很难看。
+        const dot: number = name.lastIndexOf('.');
+        sendName = (dot > 0 ? name.substring(0, dot) : name) + '.jpg';
+      } else {
+        payload = Index.readBytes(uri);
+        if (payload === undefined) {
+          this.toast('读取 ' + name + ' 失败');
+          return;
+        }
+      }
+      const bytes: ArrayBuffer = payload;
+
+      const asPlace: boolean = place || !isDoc;
+      const ok: boolean = asPlace ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes);
+      console.info('[VectorCraft] ' + (asPlace ? 'placeFile ' : 'openFile ') + sendName + ' '
+        + bytes.byteLength + 'B -> ' + ok);
     } catch (err) {
       const e = err as BusinessError;
       console.error('[VectorCraft] 打开文件失败: ' + JSON.stringify(e));
+      this.toast('打开失败：' + e.message);
     } finally {
       this.busy = false;
+    }
+  }
+
+  /** 按场景给出后缀过滤项：「打开」文档优先，「置入」图片优先。 */
+  private static filtersFor(place: boolean): string[] {
+    const docs: string = Index.FILTER_DOCS;
+    const images: string = Index.FILTER_IMAGES;
+    return place ? [images, docs] : [docs, images];
+  }
+
+  /** picker 返回的 uri 末段就是文件名，可能带百分号编码；解不开就原样用。 */
+  private static fileNameOf(uri: string): string {
+    const tail: string = uri.split('/').pop() ?? '';
+    try {
+      const decoded: string = decodeURIComponent(tail);
+      return decoded.length > 0 ? decoded : 'drawing.svg';
+    } catch (err) {
+      return tail.length > 0 ? tail : 'drawing.svg';
+    }
+  }
+
+  /** 后缀名（小写、不含点）；没有后缀时返回空串。 */
+  private static extOf(name: string): string {
+    const dot: number = name.lastIndexOf('.');
+    return dot >= 0 ? name.substring(dot + 1).toLowerCase() : '';
+  }
+
+  /** 整份读进内存 —— 引擎的接口收的是字节，没有流式路径。 */
+  private static readBytes(uri: string): ArrayBuffer | undefined {
+    let file: fs.File | undefined = undefined;
+    try {
+      file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
+      const size: number = fs.statSync(file.fd).size;
+      const buffer: ArrayBuffer = new ArrayBuffer(size);
+      fs.readSync(file.fd, buffer);
+      return buffer;
+    } catch (err) {
+      const e = err as BusinessError;
+      console.error('[VectorCraft] 读取文件失败: ' + JSON.stringify(e));
+      return undefined;
+    } finally {
+      if (file !== undefined) {
+        fs.closeSync(file);
+      }
+    }
+  }
+
+  /**
+   * 引擎不认的位图格式（iPhone 的 HEIC / HEIF、无后缀文件）先让系统解成 JPEG。
+   *
+   * 这里不传 `desiredSize`：有些容器（含 HEIC 的多图序列）只解得出其中一帧，
+   * 而 `getImageInfo` 报的是主图尺寸，照它算缩放可能把结果放大。先按原生尺寸解，
+   * 量到真实尺寸再缩，最稳。
+   */
+  private async decodeWithSystem(uri: string, name: string): Promise<ArrayBuffer | undefined> {
+    let file: fs.File | undefined = undefined;
+    let source: image.ImageSource | undefined = undefined;
+    let pixels: image.PixelMap | undefined = undefined;
+    let packer: image.ImagePacker | undefined = undefined;
+    try {
+      file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
+      source = image.createImageSource(file.fd);
+      const opts: image.DecodingOptions = { editable: true };
+      pixels = await source.createPixelMap(opts);
+      const real: image.ImageInfo = pixels.getImageInfoSync();
+      const w: number = real.size.width;
+      const h: number = real.size.height;
+      if (w <= 0 || h <= 0) {
+        throw new Error('尺寸无效');
+      }
+      const longest: number = Math.max(w, h);
+      if (longest > Index.BITMAP_MAX_SIDE) {
+        const k: number = Index.BITMAP_MAX_SIDE / longest;
+        await pixels.scale(k, k);
+      }
+      packer = image.createImagePacker();
+      const packing: image.PackingOption = { format: 'image/jpeg', quality: 95 };
+      const jpeg: ArrayBuffer = await packer.packing(pixels, packing);
+      console.info('[VectorCraft] 系统解码 ' + name + ' ' + w + 'x' + h + ' -> JPEG ' + jpeg.byteLength + 'B');
+      return jpeg;
+    } catch (err) {
+      const e = err as BusinessError;
+      console.error('[VectorCraft] 解码 ' + name + ' 失败: ' + JSON.stringify(e));
+      this.toast('无法解码 ' + name + '：格式损坏，或系统版本不支持');
+      return undefined;
+    } finally {
+      if (packer !== undefined) {
+        await packer.release();
+      }
+      if (pixels !== undefined) {
+        await pixels.release();
+      }
+      if (source !== undefined) {
+        await source.release();
+      }
+      if (file !== undefined) {
+        fs.closeSync(file);
+      }
     }
   }
 

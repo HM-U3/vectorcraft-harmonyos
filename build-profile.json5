@@ -1,9 +1,26 @@
 {
   "app": {
+    // 开源仓库里不放任何签名信息：用 DevEco Studio 打开后
+    // File > Project Structure > Signing Configs 勾选 Automatically generate signature 即可。
+    // 本地维护时这个文件被 skip-worktree 保护，工作区里是双 product + 双签名版本，不会提交。
     "signingConfigs": [],
     "products": [
       {
         "name": "default",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "targetSdkVersion": "6.1.0(23)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      },
+      {
+        // 上架用 product：release 证书 + AGC 发布 profile。
+        // 签名在本地 signingConfigs 里，仓库版不绑定（否则引用不存在的配置会报错）。
+        "name": "market",
         "compatibleSdkVersion": "5.0.0(12)",
         "targetSdkVersion": "6.1.0(23)",
         "runtimeOS": "HarmonyOS",
@@ -32,7 +49,8 @@
         {
           "name": "default",
           "applyToProducts": [
-            "default"
+            "default",
+            "market"
           ]
         }
       ]

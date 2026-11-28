@@ -17,3 +17,7 @@
 # 引擎原生库 107 MB，超过 GitHub 单文件 100 MB 限制 → 走 Release 附件分发
 # 构建前从 Releases 下载 libvectorcraft_native.so 放进 entry/libs/arm64-v8a/
 entry/libs/**/*.so
+
+# 上架专用素材（市场截图等）与交付产物，只留本机
+/docs/market/
+/dist/

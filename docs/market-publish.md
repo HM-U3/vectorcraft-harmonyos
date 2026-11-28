@@ -49,58 +49,57 @@
 - Profile file：`xxx.p7b`
 - Certpath：`xxx.cer`
 
-保存后 `build-profile.json5` 会写成这样（`products[0].signingConfig` 必须存在，
-**只写 `signingConfigs` 不绑定会打出未签名 HAP，安装报 9568320**）：
+保存后 `build-profile.json5` 里应当是**两个 product、两套签名**（本工程已按此配好）：
 
 ```json5
 "signingConfigs": [
-  {
-    "name": "release",
-    "type": "HarmonyOS",
-    "material": {
-      "storeFile": "C:\\keys\\vectorcraft.p12",
-      "storePassword": "……",
-      "keyAlias": "vectorcraft",
-      "keyPassword": "……",
-      "profile": "C:\\keys\\vectorcraftRelease.p7b",
-      "certpath": "C:\\keys\\vectorcraft.cer",
-      "signAlg": "SHA256withECDSA"
-    }
-  }
+  { "name": "default", /* 本机调试签名 debugKey，DevEco 自动签名生成 */ },
+  { "name": "market",  "material": {
+      "storeFile": "…/vector.p12", "keyAlias": "vector",
+      "profile": "…/vectorRelease.p7b", "certpath": "…/vector.cer"
+  } }
 ],
 "products": [
-  { "name": "default", "signingConfig": "release", /* ... */ }
+  { "name": "default", "signingConfig": "default", /* 装机自测 */ },
+  { "name": "market",  "signingConfig": "market",  /* 上传 AGC */ }
 ]
+// modules[0].targets[0].applyToProducts = ["default", "market"]
 ```
+
+两个必须同时成立：`products[].signingConfig` 存在（**只写 `signingConfigs` 不绑定会打出未签名 HAP，安装报 9568320**），
+`applyToProducts` 里包含两个 product（否则 build 会跳过该模块）。
 
 > 签名的 `.p12` / `.p7b` / 口令**不要**提交到公开仓库。本工程的
 > `tools/local-signing.py off` 会把当前签名配置备份到 `build-profile.local-signing.json5`
 > （已 gitignore）并清空，`on` 再原样还原。
 
-**⚠️ 换成发布签名后，本地装不了机。** 用 hdc 或 DevEco Run 安装会报
-`code:9568322 error: signature verification failed due to not trusted app source` ——
-这是正常的：发布证书由 AGC 签发，只有从应用市场安装才被设备信任，本地调试装不进去。
+**两个 product 的意义：装机和上架互不打扰。**
 
-要在真机继续测，按这个循环走：
+- `product=default` → 调试证书，`hdc install` 正常，DevEco 的 Run ▶ 默认走它；
+- `product=market` → 发布证书，只能上传 AGC；本地装会报
+  `code:9568322 error: signature verification failed due to not trusted app source`（正常，
+  发布证书由 AGC 签发，只有从应用市场安装才被设备信任）。
 
-```bash
-python tools/local-signing.py off    # 备份发布签名并清空 → DevEco 里重新「自动签名」（调试档）
-# ……真机调试……
-python tools/local-signing.py on     # 还原发布签名，再出 release 包提审
-```
+所以**不再需要** `tools/local-signing.py off/on` 来回切签名了（脚本保留，仅用于误点
+「Automatically generate signature」冲掉配置后的恢复）。注意 DevEco 的自动签名会重写
+`signingConfigs` 数组，点完回来看一眼 `market` 条目还在不在。
 
 ### 2. 打 release 包
 
-DevEco：`Build → Build Hap(s)/APP(s) → Build APP(s)`，`Build Mode` 选 `release`。
+DevEco：`Build → Build Hap(s)/APP(s) → Build APP(s)`，**Product 选 `market`**，`Build Mode` 选 `release`。
 命令行等价：
 
 ```bash
-# 工程根目录执行
+# 装机自测（调试证书）
 node "D:/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
-  --mode project -p product=default -p buildMode=release assembleApp --no-daemon
+  --mode project -p product=default -p buildMode=debug assembleHap --no-daemon
+
+# 上架（发布证书）
+node "D:/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
+  --mode project -p product=market -p buildMode=release assembleApp --no-daemon
 ```
 
-产物：`build/outputs/default/*.app`（AGC 上传这个，不是 `entry/build` 下的 hap）。
+产物：`build/outputs/market/vectorcraft-HarmonyOS-market-signed.app`（AGC 上传这个，不是 `entry/build` 下的 hap）。
 
 ### 3. 包名是否要改（建议现在决定）
 
