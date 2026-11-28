@@ -51,17 +51,6 @@ struct Index {
   /** 中转位图的最长边：手机照片动辄 6000 px，全尺寸解码在平板上要吃掉几百 MB。 */
   private static readonly BITMAP_MAX_SIDE: number = 4096;
 
-  /**
-   * 系统选择器的后缀过滤项。
-   *
-   * 写成 `描述|.a,.b` 时**一个选项里就包含多种后缀** —— 「PNG 和 JPG 放在一起显示」
-   * 靠的就是这个写法（见 @ohos.file.picker.d.ts 的 fileSuffixFilters 说明）。
-   * 该参数另有一条硬约束：整个数组不能超过 100 字符，所以只列常用格式
-   * （当前 77 字符 / 85 UTF-8 字节，两种口径都在限内）。
-   */
-  private static readonly FILTER_DOCS: string = '文档|.vc,.svg,.json,.eps,.epsf,.pdf,.ai';
-  private static readonly FILTER_IMAGES: string = '图片|.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic';
-
   @StorageProp('engineState') engineState: string = AppConstants.STATE_IDLE;
   @StorageProp('engineMessage') engineMessage: string = '';
   @StorageProp('winWidthVp') winWidthVp: number = 0;
@@ -303,8 +292,10 @@ struct Index {
   /**
    * 引擎要弹系统选择器：读出字节交给 Rust。
    *
-   * `place` 为真时是「置入」。从「打开」选到位图也会自动转成置入 ——
-   * 引擎的 openFile 只认矢量文档，把位图喂进去只会解析失败。
+   * `place` 为真时是「置入」进当前文档。走「打开」的位图也是交给 openFile ——
+   * 引擎的 document.open 遇到 raster 格式（PNG/PSD/TIFF…）会用图片本身新建一个文档
+   * （fileio::load::raster_doc），而 file.place 要求已经有一个打开的文档，
+   * 欢迎页上直接把位图塞进 place 只会得到「没有打开的文档」。
    */
   private async pickOpen(place: boolean): Promise<void> {
     if (this.busy) {
@@ -313,21 +304,9 @@ struct Index {
     this.busy = true;
     try {
       const viewPicker = new picker.DocumentViewPicker(this.getUIContext().getHostContext() as common.Context);
-      let uris: string[] = [];
-      try {
-        uris = await viewPicker.select({
-          maxSelectNumber: 1,
-          fileSuffixFilters: Index.filtersFor(place)
-        });
-      } catch (pickerErr) {
-        // 不同系统版本对 fileSuffixFilters 的长度口径不一（整组 ≤ 100 字符）：
-        // 被拒时退回最短的后缀列表再试一次，宁可少几个格式，也不要让选择器打不开。
-        console.warn('[VectorCraft] 过滤器被拒，降级重试: ' + JSON.stringify(pickerErr));
-        uris = await viewPicker.select({
-          maxSelectNumber: 1,
-          fileSuffixFilters: ['.vc', '.svg', '.eps', '.pdf', '.png', '.jpg']
-        });
-      }
+      // 不再传 fileSuffixFilters：选择器里所有文件都列出来，由下面按后缀决定怎么读，
+      // 不支持的格式再给「无法打开」的提示（过滤掉反而让人以为文件不存在）。
+      const uris: string[] = await viewPicker.select({ maxSelectNumber: 1 });
       if (uris.length === 0) {
         return;
       }
@@ -357,9 +336,8 @@ struct Index {
       }
       const bytes: ArrayBuffer = payload;
 
-      const asPlace: boolean = place || !isDoc;
-      const ok: boolean = asPlace ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes);
-      console.info('[VectorCraft] ' + (asPlace ? 'placeFile ' : 'openFile ') + sendName + ' '
+      const ok: boolean = place ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes);
+      console.info('[VectorCraft] ' + (place ? 'placeFile ' : 'openFile ') + sendName + ' '
         + bytes.byteLength + 'B -> ' + ok);
     } catch (err) {
       const e = err as BusinessError;
@@ -368,13 +346,6 @@ struct Index {
     } finally {
       this.busy = false;
     }
-  }
-
-  /** 按场景给出后缀过滤项：「打开」文档优先，「置入」图片优先。 */
-  private static filtersFor(place: boolean): string[] {
-    const docs: string = Index.FILTER_DOCS;
-    const images: string = Index.FILTER_IMAGES;
-    return place ? [images, docs] : [docs, images];
   }
 
   /** picker 返回的 uri 末段就是文件名，可能带百分号编码；解不开就原样用。 */
@@ -450,7 +421,7 @@ struct Index {
     } catch (err) {
       const e = err as BusinessError;
       console.error('[VectorCraft] 解码 ' + name + ' 失败: ' + JSON.stringify(e));
-      this.toast('无法解码 ' + name + '：格式损坏，或系统版本不支持');
+      this.toast('无法打开 ' + name + '：不支持该文件格式（或文件已损坏）');
       return undefined;
     } finally {
       if (packer !== undefined) {
