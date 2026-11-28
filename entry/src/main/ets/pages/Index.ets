@@ -1053,7 +1053,7 @@ struct Index {
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .margin({ top: 14 })
-        Text('v2.1.0 · VectorCraft 0.24.1 引擎')
+        Text('v2.2.0 · VectorCraft 0.24.1 引擎')
           .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 4 })
