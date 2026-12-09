@@ -163,6 +163,7 @@ python tools/check-local-patches.py
 | C1 | 单工程双 product | `build-profile.json5` 里 `signingConfigs` 有 `default` + `market`，`targets[].applyToProducts` 含两者 | 发布签名被 debug 覆盖 → 打出的 app 装不了机、AGC 报 993。**本机签名版靠 `git update-index --skip-worktree build-profile.json5` 保护**，重装/重置工作区后要重新设置 |
 | C2 | 引擎 so 不入库 | `.gitignore` 的 `entry/libs/**/*.so` | 107MB 超 GitHub 单文件 100MB 限制，push 直接失败；so 走 Releases 附件分发 |
 | C3 | 版本号递增 | `AppScope/app.json5` 的 `versionName` / `versionCode` | AGC 拒收同 versionCode。改动累积到"有实质新功能"时就要升（EPS 支持、交互修复都算），别一直停在 2.1.x |
+| C4 | 只打 arm64-v8a | `entry/build-profile.json5` 的 `buildOption.nativeLib.filter.excludes` 含 `**/x86_64/*.so`；`entry/libs` 下只有 `arm64-v8a` | 用户明确只要平板真机、不要在电脑模拟器（x86_64）里跑。漏了配置时，三方 SDK 夹带的 x86_64 so 会照进 HAP，体积直接翻倍；且模拟器能跑会诱导后续为它单独出包 |
 
 ---
 

@@ -29,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "engine/vectorcraft-ohos/src/lib.rs"
 EUI = "entry/src/main/ets/pages/Index.ets"
 PROFILE = "build-profile.json5"
+ENTRY_PROFILE = "entry/build-profile.json5"
 GITIGNORE = ".gitignore"
 PATCH = "tools/build_engine_zh/engine-zh.patch"
 DOC = "docs/local-patches.md"
@@ -77,6 +78,11 @@ CHECKS = [
     ("P11", "RAW/HEIC 等引擎不认的格式先经系统解码", EUI, [
         "private async readForOpen(uri: string)",
         "await this.decodeWithSystem(uri, name)",
+    ], []),
+    # 用户明确要求：只给真机/平板用，不要在电脑模拟器（x86_64）里跑，也不要为它多打一套 so。
+    ("P14", "只打 arm64-v8a，排除模拟器 x86_64 的 so", ENTRY_PROFILE, [
+        '"nativeLib"',
+        '"**/x86_64/*.so"',
     ], []),
 ]
 
@@ -151,6 +157,20 @@ def main(argv):
         results.append(check(item, verbose))
     for item in HOST_025:
         results.append(check(item, verbose))
+
+    # 光有 excludes 还不够：libs 目录里真的躺了一套 x86_64 才会被打进包。
+    libs_dir = os.path.join(ROOT, "entry", "libs")
+    if os.path.isdir(libs_dir):
+        abis = sorted(d for d in os.listdir(libs_dir)
+                      if os.path.isdir(os.path.join(libs_dir, d)))
+        extra = [a for a in abis if a != "arm64-v8a"]
+        if extra:
+            results.append(("FAIL", "P14b entry/libs 只留 arm64-v8a",
+                            "多出架构目录：" + " | ".join(extra) + "（模拟器用不到，白占体积）", []))
+        else:
+            results.append(("PASS", "P14b entry/libs 只留 arm64-v8a", "当前：" + (", ".join(abis) or "空"), []))
+    else:
+        results.append(("PASS", "P14b entry/libs 只留 arm64-v8a", "目录不存在（未投放 so）", []))
 
     soft = []
     for item in SOFT_CHECKS:

@@ -1,6 +1,19 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    // 只给真机（平板）用，不编译/不打包模拟器架构。
+    // 引擎 so 是我们自己交叉编译的 arm64-v8a，本来就没有 x86_64；这里显式排除，
+    // 防止以后引入的三方 SDK 把 x86_64 / armeabi-v7a 的 so 顺带打进包（体积直接翻倍）。
+    // 副作用：DevEco 模拟器（x86_64）跑不起来 —— 这是明确的取舍，别改回来。
+    "nativeLib": {
+      "filter": {
+        "excludes": [
+          "**/x86_64/*.so",
+          "**/x86/*.so",
+          "**/armeabi-v7a/*.so"
+        ]
+      }
+    },
     "resOptions": {
       "copyCodeResource": {
         "enable": false
