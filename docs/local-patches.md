@@ -88,14 +88,23 @@ python tools/check-local-patches.py
 | 改法要点 | 全部列出，选中后在代码里判后缀，不支持的给提示（见 P8）。`描述\|.a,.b` 那种写法本身没错，是产品上决定不筛，别再"优化"回来 |
 | 验证 | 打开选择器 → docx/pptx/xlsx/zip/txt/psd/svg 全部可见 |
 
-### P7 「打开」位图走 `openFile`，不要塞进 `placeFile`
+### P7 「打开 / 置入」的字节直接回报引擎，不要在 ArkTS 侧误当置入
 
 | 项 | 内容 |
 |---|---|
-| 锚点 | `place ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes)` |
-| 丢了会怎样 | 若写成 `place \|\| !isDoc`（"非矢量就置入"），从欢迎页打开 PSD/PNG 会得到**「命令 file.place 当前不可用：没有打开的文档」**——因为 `file.place` 要求已经有文档 |
-| 改法要点 | 引擎 `document.open` 遇到 raster 格式会用 `fileio::load::raster_doc` **按图片尺寸新建文档**，这正是"打开图片"应有的行为。置入才走 place |
-| 验证 | 欢迎页 → 打开 → 选一个 PSD → 弹出置入框显示尺寸/ppi → 确认后新文档按图片尺寸建立 |
+| 锚点 | `native.pickContents(id, p.name, p.bytes);` + `native.pickCommit(id);`；**文件里不应再出现** `place \|\| !isDoc` |
+| 丢了会怎样 | 0.24 时这里写成 `place \|\| !isDoc`（"非矢量就置入"），从欢迎页打开 PSD/PNG 会得到**「命令 file.place 当前不可用：没有打开的文档」**——因为 `file.place` 要求已经有文档 |
+| 改法要点 | 0.25 起 ArkTS **不再区分**打开与置入：读出字节连同票号回报给 `craft::host::Files`，由引擎按格式处理（raster 走 `fileio::load::raster_doc` 按图片尺寸新建文档，`purpose == "place"` 的请求走置入）。两条路都不要退回"ArkTS 先判一次是不是矢量" |
+| 验证 | 欢迎页 → 打开 → 选一个 PSD → 新文档按图片尺寸建立；文件 › 置入 → 图片进入当前文档 |
+
+### P11 RAW / HEIC 等引擎不认的格式先经系统解码
+
+| 项 | 内容 |
+|---|---|
+| 锚点 | `private async readForOpen(uri: string)` + `await this.decodeWithSystem(uri, name)` |
+| 背景 | 用户明确要求「能打开 RAW」。RAW 不在引擎格式表里，但**不需要为它改引擎**：落在 `!isDoc && !isNativeBitmap` 分支的格式一律先让系统 ImageKit 解成 JPEG 再打开，RAW 走的就是这条 |
+| 改法要点 | 别把 RAW 后缀塞进 `DOC_EXTS`（那会当矢量解析直接失败），也不要为它单独加一条"不支持"。系统解不了时提示「无法打开 … 不支持该文件格式（或文件已损坏）」即可；解出来的是位图，不是 RAW 原始数据，这是预期 |
+| 验证 | 打开一个 `.dng` / `.cr2` → 按图片尺寸新建文档；打不开的格式有明确提示 |
 
 ### P8 打不开时给明确提示
 
@@ -115,14 +124,35 @@ python tools/check-local-patches.py
 
 ---
 
-## 3. 引擎中文补丁 `tools/build_engine_zh/engine-zh.patch`
+## 3. 引擎中文/品牌补丁 `tools/build_engine_zh/engine-zh.patch`
 
 | 项 | 内容 |
 |---|---|
 | 锚点 | 文件存在且 `git apply --check` 通过（相对当前源码树） |
-| 丢了会怎样 | 打不上补丁就只能放弃中文/品牌名/系统字库回退：界面回英文、**画布上输入生僻字显示空白**（egui 字体栈只挂了内嵌 CJK 子集，不会自己去系统目录找字） |
+| 现在改什么 | `crates/ui-egui/src/canvas/home.rs`（首屏标题 = 矢量工坊、去掉社区外链）、`crates/ui-egui/src/chrome.rs`（鸿蒙不画品牌图标、`Trailing::SHOWN` 去掉 Discord） |
+| 丢了会怎样 | 首屏显示 VectorCraft（与应用名不一致，审核会挑）、出现 Discord / 社区外链（境内打不开，审核判无效功能） |
 | 改法要点 | 补丁是"干净上游 → 本工程"的完整差值。上游一动上下文就漂，**必须重新生成**，不能靠 `patch -l` 硬顶。基准目录与生成命令见 `docs/technical-notes.md` 第 2 章；`Cargo.lock` 不进补丁 |
-| 验证 | 编完 so 装真机 → 界面为中文、菜单是「文件/编辑/对象」、画布输入生僻字有字形 |
+| 验证 | 编完 so 装真机 → 界面为中文、首屏写「矢量工坊」、没有 Discord 图标、画布输入生僻字有字形 |
+
+### P13 系统字库改为宿主注入（0.25 起不再补丁 `fontdb/dirs.rs`）
+
+| 项 | 内容 |
+|---|---|
+| 锚点 | `vectorcraft_text::set_platform_font_files(ohos_system_fonts);` + `fn ohos_system_fonts() -> Vec<String>` |
+| 背景 | 0.24 时补丁①给 `fontdb/dirs.rs` 加 ohos 分支，每次升级都漂。0.25 的 `system_font_dirs()` 会并上 `platform_font_files()`，上游已经有公开注入点，**改用宿主注入、补丁①删除** |
+| 改法要点 | 必须在 `VectorcraftApp::new` **之前**调用（它一进去就 `FontDb::global().scan_in_background()`）。签名是函数指针 `fn() -> Vec<String>`，列出 `/system/fonts` 下的 ttf/ttc/otf 即可 |
+| 验证 | 画布上输入生僻字有字形，不是空白 |
+
+## 3.5 0.25 的架构适配（不是"补丁"，但没有它就编译不过 / 菜单点不动）
+
+### P12 `craft::host::Files` + 每帧过 craft 的 embed 层
+
+| 项 | 内容 |
+|---|---|
+| 锚点 | `impl Files for OhosFiles`、`app.host = Arc::new(app.host.with_files(files().clone()));`、`craft::ui::shell::embed::before_input(&ctx, \|out\| app.frame_input(out));`；**不应再出现** `open_async:` / `place_async:` |
+| 背景 | 0.25 把文件选择器从 `Services` 搬进 `craft::host::Files`（pick 拿票号 → 之后每帧 `take_answer` 取结果），`VectorcraftApp::logic` 并入 `app.ui`，`raw_input_hook` 改名 `raw_input` |
+| 改法要点 | ① `VectorcraftApp.host` 是公开字段，用 `with_files` 只换文件服务，**不用给上游打补丁**；② 每帧必须调 `embed::before_input`，否则菜单命令不执行、文件对话框不开；③ 打开/置入回答 `Picked::Contents`（名字+字节），保存先写沙箱 `exports/` 再由 ArkTS 复制出去、回报 `Picked::Saved`；④ `can_pick()` 必须为 true，否则「打开/保存」菜单被禁用；⑤ `placeFile` 这条旧入口已删（`PlaceArrival.drop` 变成必须给落点的 `DropAt`） |
+| 验证 | 文件 › 打开 / 置入 / 保存 / 另存为都能弹出系统选择器并生效；多选置入多张图也正常 |
 
 ---
 
@@ -140,7 +170,9 @@ python tools/check-local-patches.py
 
 - **触摸**：双报 Touch、抬起后补 PointerGone、别自动切触控工作区。
 - **滚轮**：只反 Y。
-- **打开文件**：不筛后缀；位图走 openFile；不支持就说"无法打开"。
+- **打开文件**：不筛后缀；字节直接回报引擎，别在 ArkTS 侧判"非矢量就置入"；不支持就说"无法打开"。
+- **RAW**：能打开是靠"系统先解成 JPEG"这条通用分支，不要为它改引擎、也不要列进 DOC_EXTS。
 - **打字**：IME 看两路 + 双次请求焦点。
-- **字体**：中文补丁里必须挂系统字库，否则生僻字空白。
+- **字体**：0.25 起用 `set_platform_font_files` 在宿主注入 /system/fonts，不再补丁 fontdb。
+- **0.25 适配**：`app.host.with_files(...)` + 每帧 `embed::before_input`，缺了菜单就点不动。
 - **PSD/PNG 往返必然丢矢量**：这是格式本质，不是 bug；要留可编辑内容存 `.vc`。

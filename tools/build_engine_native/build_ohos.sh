@@ -7,6 +7,11 @@
 #   --app <目录>   要投放 .so 的鸿蒙工程（默认：本仓库根目录）
 #   --hap          投放后再跑一次 hvigor assembleHap
 #   --debug        编 debug 而不是 release
+#   --fast         快速迭代：把 release 的 codegen-units 从 1 提到 16。
+#                  上游 [profile.release] 是 codegen-units = 1 + thin LTO，改一行 Rust
+#                  就要整条 LTO 链路重跑、且单线程吃不满多核（实测 1.5 小时）。
+#                  给 16 后每个 crate 的 codegen 并行，约 20 分钟出包，代价是 so 略大、
+#                  运行性能略降。正式出包不要带这个参数。
 #
 # 环境变量：
 #   OHOS_SDK   DevEco SDK 的 openharmony 目录
@@ -19,12 +24,16 @@ APP="$(cd "$(dirname "$0")/../.." && pwd)"
 SRC=""
 DO_HAP=0
 PROFILE=release
+FAST=0
+STRIP_ONLY=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --app) APP="$2"; shift 2 ;;
     --hap) DO_HAP=1; shift ;;
     --debug) PROFILE=debug; shift ;;
+    --fast) FAST=1; shift ;;
+    --strip-only) STRIP_ONLY=1; shift ;;
     -*) echo "未知参数: $1" >&2; exit 2 ;;
     *) SRC="$1"; shift ;;
   esac
@@ -82,18 +91,40 @@ fi
 
 # 宿主 crate 随本仓库一起维护（engine/vectorcraft-ohos），编译前铺进上游源码树。
 # 上游没有这个目录 —— 它是本项目新写的，所以必须从这里同步过去，改代码也改这边。
-HOST="$(cd "$(dirname "$0")/../.." && pwd)/engine/vectorcraft-ohos"
-if [[ -d "$HOST" ]]; then
-  echo "==> 铺设宿主 crate → $SRC/apps/vectorcraft-ohos"
-  mkdir -p "$SRC/apps/vectorcraft-ohos"
-  cp -R "$HOST/." "$SRC/apps/vectorcraft-ohos/"
-else
-  echo "警告：找不到 $HOST，将沿用源码树里现有的 apps/vectorcraft-ohos" >&2
-fi
+#
+# 必须逐文件比对再复制：`cp -R` 会刷新所有文件的 mtime，cargo 看到 mtime 变了就认为
+# 源码有改动 → 触发一次完整重新链接（thin LTO + codegen-units=1，实测 2 小时）。
+sync_host() {  # $1 = 源目录, $2 = 目标目录
+  local src="$1" dst="$2" rel changed=0
+  mkdir -p "$dst"
+  while IFS= read -r rel; do
+    if ! cmp -s "$src/$rel" "$dst/$rel" 2>/dev/null; then
+      mkdir -p "$dst/$(dirname "$rel")"
+      cp -p "$src/$rel" "$dst/$rel"
+      changed=$((changed + 1))
+    fi
+  done < <(cd "$src" && find . -type f)
+  if [[ "$changed" == "0" ]]; then
+    echo "==> 宿主 crate 无改动，跳过（保留 mtime，不触发重链接）"
+  else
+    echo "==> 宿主 crate 同步了 $changed 个文件 → $dst"
+  fi
+}
 
-if ! rustup target list --installed | grep -qx "$TARGET"; then
-  echo "==> 安装 Rust 目标 $TARGET"
-  rustup target add "$TARGET"
+HOST="$(cd "$(dirname "$0")/../.." && pwd)/engine/vectorcraft-ohos"
+if [[ "$STRIP_ONLY" == "0" ]]; then
+  if [[ -d "$HOST" ]]; then
+    sync_host "$HOST" "$SRC/apps/vectorcraft-ohos"
+  else
+    echo "警告：找不到 $HOST，将沿用源码树里现有的 apps/vectorcraft-ohos" >&2
+  fi
+
+  if ! rustup target list --installed | grep -qx "$TARGET"; then
+    echo "==> 安装 Rust 目标 $TARGET"
+    rustup target add "$TARGET"
+  fi
+else
+  echo "==> --strip-only：跳过宿主同步与编译，直接处理已有产物"
 fi
 
 export OHOS_NDK_HOME="$SDK"
@@ -102,14 +133,26 @@ export AR_aarch64_unknown_linux_ohos="$NDK/llvm/bin/llvm-ar"
 export CXX_aarch64_unknown_linux_ohos="$NDK/llvm/bin/clang++"
 export CFLAGS_aarch64_unknown_linux_ohos="--sysroot=$NDK/sysroot -D__MUSL__"
 
-echo "==> cargo build -p vectorcraft-ohos ($PROFILE, $TARGET)"
 cd "$SRC"
 if [[ "$PROFILE" == "release" ]]; then
-  cargo build -p vectorcraft-ohos --release --target "$TARGET"
   OUT="$SRC/target/$TARGET/release"
 else
-  cargo build -p vectorcraft-ohos --target "$TARGET"
   OUT="$SRC/target/$TARGET/debug"
+fi
+
+if [[ "$STRIP_ONLY" == "0" ]]; then
+  echo "==> cargo build -p vectorcraft-ohos ($PROFILE, $TARGET)"
+  if [[ "$PROFILE" == "release" ]]; then
+    if [[ "$FAST" == "1" ]]; then
+      # cargo 允许用 CARGO_PROFILE_<NAME>_<KEY> 覆盖 profile，不用改上游 Cargo.toml。
+      # 注意：切换这两个变量会让整棵依赖树重新编译一次。
+      export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+      echo "==> --fast：codegen-units=16（正式出包请去掉）"
+    fi
+    cargo build -p vectorcraft-ohos --release --target "$TARGET"
+  else
+    cargo build -p vectorcraft-ohos --target "$TARGET"
+  fi
 fi
 
 SO="$OUT/libvectorcraft_native.so"

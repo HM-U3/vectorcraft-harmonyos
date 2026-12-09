@@ -57,10 +57,13 @@ CHECKS = [
     ], ["native.wheel(dx * 2.6, dy * 2.6"]),
     # 注释里会提到这个参数名，只看真正的参数写法（`fileSuffixFilters:` / `fileSuffixFilters =`）
     ("P6", "选择器不再传 fileSuffixFilters", EUI, [
-        "viewPicker.select({ maxSelectNumber: 1 })",
+        "viewPicker.select({ maxSelectNumber: many ? 20 : 1 })",
     ], ["fileSuffixFilters:", "fileSuffixFilters ="]),
-    ("P7", "打开位图走 openFile，不当置入", EUI, [
-        "place ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes)",
+    # 0.25 起不再由 ArkTS 分「打开 / 置入」：字节连票号回报引擎，由引擎按格式处理
+    # （位图新建文档、矢量按矢量打开、place 请求走置入）。语义不变，落点变了。
+    ("P7", "打开/置入的字节直接回报引擎，不在 ArkTS 侧误当置入", EUI, [
+        "native.pickContents(id, p.name, p.bytes);",
+        "native.pickCommit(id);",
     ], ["place || !isDoc"]),
     ("P8", "不支持格式的提示文案", EUI, [
         "不支持该文件格式（或文件已损坏）",
@@ -69,6 +72,24 @@ CHECKS = [
         "this.focusIme(50);",
         "this.focusIme(240);",
         ".onAppear(() => {",
+    ], []),
+    # 用户明确要求的两条：选择器显示全部文件（P6），RAW 也能打开（走系统解码成位图）。
+    ("P11", "RAW/HEIC 等引擎不认的格式先经系统解码", EUI, [
+        "private async readForOpen(uri: string)",
+        "await this.decodeWithSystem(uri, name)",
+    ], []),
+]
+
+# 0.25 的架构适配：文件选择器归 craft::host::Files，每帧要过 craft 的 embed 层。
+HOST_025 = [
+    ("P12", "craft::host::Files 适配（打开/置入/保存带票号）", HOST, [
+        "impl Files for OhosFiles",
+        "app.host = Arc::new(app.host.with_files(files().clone()));",
+        "craft::ui::shell::embed::before_input(&ctx, |out| app.frame_input(out));",
+    ], ["open_async:", "place_async:"]),
+    ("P13", "系统字库用 set_platform_font_files 注入（不再补丁 fontdb）", HOST, [
+        "vectorcraft_text::set_platform_font_files(ohos_system_fonts);",
+        "fn ohos_system_fonts() -> Vec<String>",
     ], []),
 ]
 
@@ -118,14 +139,17 @@ def main(argv):
     if doc_text is None:
         results.append(("FAIL", "清单文档", "找不到 " + DOC + "，先把它从仓库恢复", []))
     if patch_text is None:
-        results.append(("FAIL", "P10 中文补丁", "找不到 " + PATCH, []))
-    elif len(patch_text) < 2000:
-        results.append(("FAIL", "P10 中文补丁", "%s 只有 %d 字节，像是被清空了" % (PATCH, len(patch_text)), []))
+        results.append(("FAIL", "P10 中文/品牌补丁", "找不到 " + PATCH, []))
+    elif len(patch_text) < 800:
+        results.append(("FAIL", "P10 中文/品牌补丁", "%s 只有 %d 字节，像是被清空了" % (PATCH, len(patch_text)), []))
     else:
-        results.append(("PASS", "P10 中文补丁文件", "%d 字节；落点是否还打得上要对着源码树跑 "
+        results.append(("PASS", "P10 中文/品牌补丁文件", "%d 字节（home.rs 品牌与外链、chrome.rs 品牌图标与 Discord；"
+                        "系统字库改由宿主 set_platform_font_files 注入）。落点是否还打得上要对着源码树跑 "
                         "git apply --check" % len(patch_text), []))
 
     for item in CHECKS:
+        results.append(check(item, verbose))
+    for item in HOST_025:
         results.append(check(item, verbose))
 
     soft = []

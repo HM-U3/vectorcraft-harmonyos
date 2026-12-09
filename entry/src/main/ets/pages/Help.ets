@@ -49,7 +49,8 @@ struct Help {
             '「保存 / 另存为 / 导出」都会弹出系统「保存到」选择器：选好目录后点保存，' +
               '文件就写到那里，完成后会提示完整的保存路径。',
             '支持的格式与上游一致。矢量：.vc、SVG、PDF、AI、EPS、DXF、EMF/WMF；' +
-              '位图：PNG、JPEG、WebP、GIF、TIFF、BMP、TGA、PSD，以及 iPhone 的 HEIC。' +
+              '位图：PNG、JPEG、WebP、GIF、TIFF（含分层 TIFF）、BMP、TGA、PSD，以及 iPhone 的 HEIC。' +
+              'RAW（DNG、CR2、NEF、ARW 等）会先由系统解码成位图再打开，不是 RAW 原始数据。' +
               '选择器会把所有文件都列出来，选中不支持的格式会提示「无法打开」。',
             '「打开」位图（PNG、PSD 等）会按图片尺寸新建一个文档并把图片嵌进去；' +
               '「置入」则是把图片放进已经打开的文档。位图本身就是像素，即使原文件有图层，' +
@@ -119,7 +120,7 @@ struct Help {
 
           this.Section('版本与许可', [
             '客户端版本：2.2.0',
-            '编辑引擎：VectorCraft 0.24.1（上游 v0.24.1 源码交叉编译为鸿蒙原生库，MIT / Apache-2.0 双许可）',
+            '编辑引擎：VectorCraft 0.25.3（上游 v0.25.3 源码交叉编译为鸿蒙原生库，MIT / Apache-2.0 双许可）',
             '引擎改动：默认加载简体中文语言包；内嵌 Noto Sans SC 子集字体（OFL 1.1，已改名）；' +
               '新增了一个不依赖 eframe 的鸿蒙原生宿主（surface 输入转发、系统文件选择器对接）',
             '上游项目：storytold/vectorcraft',

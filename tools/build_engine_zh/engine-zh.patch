@@ -1,69 +1,60 @@
-diff --git a/crates/text/src/fontdb/dirs.rs b/crates/text/src/fontdb/dirs.rs
-index 0ff448e..20eb324 100644
---- a/crates/text/src/fontdb/dirs.rs
-+++ b/crates/text/src/fontdb/dirs.rs
-@@ -129,7 +129,11 @@ pub fn system_font_dirs() -> Vec<PathBuf> {
-         return dirs;
-     }
-     let home = std::env::var_os("HOME").map(PathBuf::from);
--    if cfg!(target_os = "macos") {
-+    // HarmonyOS 移植：系统字库都在 /system/fonts，没有 fontconfig，也没有 /usr/share/fonts。
-+    // 不加这支会落到下面的 Linux 分支，等于找不到任何已装字体（界面里的中文只能显示豆腐块）。
-+    if cfg!(target_env = "ohos") {
-+        dirs.push("/system/fonts".into());
-+    } else if cfg!(target_os = "macos") {
-         dirs.extend(["/System/Library/Fonts", "/Library/Fonts", "/Network/Library/Fonts"].map(Into::into));
-         if let Some(h) = &home {
-             dirs.push(h.join("Library/Fonts"));
-diff --git a/crates/ui-egui/src/canvas/home.rs b/crates/ui-egui/src/canvas/home.rs
-index cd2ac9c..16f3a77 100644
 --- a/crates/ui-egui/src/canvas/home.rs
 +++ b/crates/ui-egui/src/canvas/home.rs
-@@ -27,7 +27,8 @@ fn home_content(app: &mut VectorcraftApp, ui: &mut Ui) {
-     let t = Tokens::get(ui.ctx());
-     // The welcome and the New / Open buttons sit centred, as PhotoCraft's Home screen does (#4684).
-     ui.vertical_centered(|ui| {
--        ui.label(egui::RichText::new(tl!("Welcome to VectorCraft")).font(theme::semibold(26.0)).color(t.text));
-+        // HarmonyOS 移植：首屏直接呈现客户端品牌，避免「应用名 = 矢量工坊、首页却是别人的名字」。
-+        ui.label(egui::RichText::new("矢量工坊").font(theme::semibold(26.0)).color(t.text));
-         ui.add_space(4.0);
-         ui.label(egui::RichText::new(tl!("Vector illustration — fast, open, scriptable.")).size(14.0).color(t.text_dim));
-         ui.add_space(22.0);
-@@ -60,12 +61,6 @@ fn home_content(app: &mut VectorcraftApp, ui: &mut Ui) {
-             }
-         }
-     });
--    ui.add_space(28.0);
--    ui.vertical_centered(|ui| {
--        ui.label(egui::RichText::new(tl!("Community")).font(theme::semibold(14.0)).color(t.text));
--        ui.add_space(10.0);
--        crate::community::links_centered(app, ui);
--    });
- }
- 
- /// The Home screen's Recent Files (#663): the first of File › Open Recent Files, each its name and
-diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index 1765c58..b2e6d3e 100644
+@@ -36,14 +36,8 @@
+         .filter_map(|name| vectorcraft_engine::cmd::newdoc::find(&app.session, name))
+         .map(|s| Template::new(s.name.clone(), s.name.clone(), s.size_label()).page(s.width, s.height))
+         .collect();
+-    let mut links = vec![];
+-    let discord = crate::credits::discord_url(app);
+-    if !discord.is_empty() {
+-        links.push(StartLink::url(tl!("Join our Discord"), Some(IconId::new("message-circle")), discord).primary());
+-    }
+-    for ((label, url), icon) in crate::community::link_urls(app).into_iter().zip(LINK_ICONS) {
+-        links.push(StartLink::url(tl!(label), Some(IconId::new(icon)), url));
+-    }
++    // HarmonyOS 移植：首屏不放社区/站外链接（上架要求去掉站外导流，且这些站点境内打不开）。
++    let links: Vec<StartLink> = Vec::new();
+     let mut pressed = None;
+     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::top_down(egui::Align::Min)));
+     let words = recent_words(app.ui_language());
+@@ -58,7 +52,8 @@
+     // Learn follows the presets, which stand right under New and Open as in production 0.24.1.
+     let start = StartScreen::new(Bind::bound(&mut app.ui.home_view), Bind::bound(&mut app.ui.home_sort), &recent)
+         .layout(StartLayout::Column)
+-        .title(tl!("Welcome to VectorCraft"))
++        // HarmonyOS 移植：首屏直接呈现客户端品牌（应用名 = 矢量工坊，首屏不能是别人的名字）。
++        .title(tl!("矢量工坊"))
+         .subtitle(tl!("Vector illustration — fast, open, scriptable."))
+         .new_label(tl!("New file"))
+         .open_label(tl!("Open"))
+@@ -66,7 +61,6 @@
+         .templates(&templates)
+         .templates_title(tl!("Quickly start a new file"))
+         .links(&links)
+-        .links_title(tl!("Community"))
+         .section(StartPlace::AfterSections, |ui, _| learn(ui, &mut pressed));
+     let out = with_env(&mut child, set_env, |ui| start.show(ui));
+     for action in out.actions {
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
-@@ -59,7 +59,9 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
-         }
-         ui.horizontal_centered(|ui| {
-             // With the system title bar the OS draws its own icon: no in-app brand mark.
--            if !system {
-+            // HarmonyOS 移植：原生外壳也不画 —— 18 pt 图标孤悬在最左、与「文件/编辑/…」同一行，
-+            // 看着像按钮却点不动，品牌由 ArkTS 侧栏呈现。
-+            if !system && !cfg!(target_env = "ohos") {
-                 let (r, _) = ui.allocate_exact_size(vec2(MARK, MARK), Sense::hover());
-                 crate::brand::paint_mark(ui, r);
-                 ui.add_space(6.0);
-@@ -97,7 +99,8 @@ pub fn app_bar(app: &mut VectorcraftApp, ui: &mut Ui) {
-             let icon = 28.0;
-             let search = switcher && room >= 64.0 + 8.0 + gap + icon;
-             let ws_w = ws_w.min(room - 8.0 - gap - if search { icon } else { 0.0 }).max(64.0);
--            let discord = search && room >= ws_w + 8.0 + gap + icon + 10.0 + gap + crate::community::discord_width(ui, false);
-+            // 鸿蒙版不显示 Discord 入口：境内无法访问（审核会判无效功能），且属站外社群导流。
-+            let discord = false;
-             let mut rui = ui.new_child(egui::UiBuilder::new().max_rect(right).layout(egui::Layout::right_to_left(egui::Align::Center)));
-             let ui = &mut rui;
-             // Workspace switcher: shows the current workspace, opens Window → Workspace.
+@@ -62,7 +62,8 @@
+ 
+ impl Trailing {
+     /// The controls in the order they are drawn.
+-    const SHOWN: [Trailing; 4] = [Trailing::Discord, Trailing::Search, Trailing::Safe, Trailing::Switcher];
++    // HarmonyOS 移植：不显示 Discord 入口（境内无法访问，审核会判无效功能/站外导流）。
++    const SHOWN: [Trailing; 3] = [Trailing::Search, Trailing::Safe, Trailing::Switcher];
+ 
+     /// The rank the bar gives it up in, lowest first: Discord, then the search. Each is also in a menu, so a hidden one
+     /// goes nowhere. Safe Mode and the switcher always show.
+@@ -96,7 +97,9 @@
+ 
+ /// The start of the bar: the brand mark (the OS draws its own icon in a native frame), Home and the menus.
+ fn leading(ui: &mut Ui, app: &mut VectorcraftApp) {
+-    if !matches!(WindowHost::of(ui.ctx()).frame(), Frame::Native) {
++    // HarmonyOS 移植：鸿蒙上也不画品牌图标 —— 它孤悬在菜单行最左，看着像按钮却点不动，
++    // 品牌由 ArkTS 外壳与首屏呈现。
++    if !matches!(WindowHost::of(ui.ctx()).frame(), Frame::Native) && !cfg!(target_env = "ohos") {
+         let image = || (*brand::image()).clone();
+         Picture::new(tl!("VectorCraft"), brand::BRAND_KEY, &image).show(ui);
+     }

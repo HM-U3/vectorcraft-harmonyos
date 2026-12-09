@@ -8,6 +8,12 @@ import display from '@ohos.display';
 import native from 'libvectorcraft_native.so';
 import { AppConstants, SurfaceMetrics } from '../common/Constants';
 
+/** 一个待打开/置入的文件：文件名 + 字节（RAW、HEIC 等已被系统转成 JPEG 的也算）。 */
+interface OpenPayload {
+  name: string;
+  bytes: ArrayBuffer;
+}
+
 /**
  * VectorCraft 主页面
  *
@@ -275,10 +281,16 @@ struct Index {
         return;
       }
       for (const req of reqs) {
-        if (req === 'pickOpen') {
-          this.pickOpen(false);
-        } else if (req === 'pickPlace') {
-          this.pickOpen(true);
+        // 0.25：「打开 / 置入 / 保存」都带票号（craft::host::Files）。0.24 的
+        // pickOpen / pickPlace 裸请求随 `Services.open_async` 一起被上游删掉了。
+        if (req.startsWith('pickOpen:')) {
+          // 0.25：引擎菜单的「打开 / 置入」走 craft::host::Files，带票号来，办完要回报。
+          const parts: string[] = req.split(':');
+          this.pickFor(Number(parts[1]), parts[2] === '1', parts[3] === '1');
+        } else if (req.startsWith('pickSave:')) {
+          // 「保存 / 另存为 .vc」：沙箱里已写好 exports/<name>，复制出去后回报票号。
+          const parts: string[] = req.split(':');
+          this.pickSave(Number(parts[1]), parts.slice(2).join(':'));
         } else if (req.startsWith('saveAs:')) {
           this.saveAs(req.substring('saveAs:'.length));
         } else if (req.startsWith('openUrl:')) {
@@ -290,62 +302,124 @@ struct Index {
   }
 
   /**
-   * 引擎要弹系统选择器：读出字节交给 Rust。
+   * 0.25：引擎的「打开 / 置入」（含欢迎页的 Open 按钮）。
    *
-   * `place` 为真时是「置入」进当前文档。走「打开」的位图也是交给 openFile ——
-   * 引擎的 document.open 遇到 raster 格式（PNG/PSD/TIFF…）会用图片本身新建一个文档
-   * （fileio::load::raster_doc），而 file.place 要求已经有一个打开的文档，
-   * 欢迎页上直接把位图塞进 place 只会得到「没有打开的文档」。
+   * 系统选择器读出字节后连同票号回报给 Rust 的 Files 服务，由引擎自己的 file_asks
+   * 续跑打开/置入命令。位图由引擎按图片尺寸新建文档，矢量按矢量打开。
    */
-  private async pickOpen(place: boolean): Promise<void> {
+  private async pickFor(id: number, place: boolean, many: boolean): Promise<void> {
     if (this.busy) {
+      native.pickFailed(id, '另一个文件对话框还没处理完');
       return;
     }
     this.busy = true;
     try {
       const viewPicker = new picker.DocumentViewPicker(this.getUIContext().getHostContext() as common.Context);
-      // 不再传 fileSuffixFilters：选择器里所有文件都列出来，由下面按后缀决定怎么读，
-      // 不支持的格式再给「无法打开」的提示（过滤掉反而让人以为文件不存在）。
-      const uris: string[] = await viewPicker.select({ maxSelectNumber: 1 });
+      // 同样不筛后缀：所有文件都列出来（用户明确要求，别再改回 fileSuffixFilters）。
+      let uris: string[] = await viewPicker.select({ maxSelectNumber: many ? 20 : 1 });
       if (uris.length === 0) {
+        native.pickCancel(id);
         return;
       }
-      const uri: string = uris[0];
-      const name: string = Index.fileNameOf(uri);
-      const ext: string = Index.extOf(name);
-      const isDoc: boolean = Index.DOC_EXTS.indexOf(ext) >= 0;
-      const isNativeBitmap: boolean = Index.NATIVE_BITMAP_EXTS.indexOf(ext) >= 0;
-
-      let payload: ArrayBuffer | undefined = undefined;
-      let sendName: string = name;
-      if (!isDoc && !isNativeBitmap) {
-        // 引擎不认识的后缀（iPhone HEIC、无后缀…）：先让系统解成 JPEG。
-        payload = await this.decodeWithSystem(uri, name);
+      // 先把整批读出来再一次性提交：逐个直接回报的话，引擎可能在两次调用之间就把
+      // 第一个文件的答案取走，后面的图被丢掉（多选置入时尤其明显）。
+      const payloads: OpenPayload[] = [];
+      for (const uri of uris) {
+        const payload: OpenPayload | undefined = await this.readForOpen(uri);
         if (payload === undefined) {
-          return; // decodeWithSystem 已经提示过原因
+          continue; // 已 toast 过原因；多选时跳过这个，别拖垮整批
         }
-        // 后缀换成 .jpg：置入对话框显示的是这个名字，堆成 photo.heic.jpg 很难看。
-        const dot: number = name.lastIndexOf('.');
-        sendName = (dot > 0 ? name.substring(0, dot) : name) + '.jpg';
-      } else {
-        payload = Index.readBytes(uri);
-        if (payload === undefined) {
-          this.toast('读取 ' + name + ' 失败');
-          return;
-        }
+        payloads.push(payload);
       }
-      const bytes: ArrayBuffer = payload;
-
-      const ok: boolean = place ? native.placeFile(sendName, bytes) : native.openFile(sendName, bytes);
-      console.info('[VectorCraft] ' + (place ? 'placeFile ' : 'openFile ') + sendName + ' '
-        + bytes.byteLength + 'B -> ' + ok);
+      if (payloads.length === 0) {
+        // 一个都读不出来：按取消回报，错误提示已经给过，避免引擎再弹一次。
+        native.pickCancel(id);
+        return;
+      }
+      for (const p of payloads) {
+        native.pickContents(id, p.name, p.bytes);
+      }
+      native.pickCommit(id);
     } catch (err) {
       const e = err as BusinessError;
-      console.error('[VectorCraft] 打开文件失败: ' + JSON.stringify(e));
-      this.toast('打开失败：' + e.message);
+      console.error('[VectorCraft] 引擎打开失败: ' + JSON.stringify(e));
+      native.pickFailed(id, e.message);
     } finally {
       this.busy = false;
     }
+  }
+
+  /**
+   * 0.25：引擎的「保存 / 另存为」。沙箱里已写好 exports/<name>，复制到用户选的位置后
+   * 把票号回报成 Saved —— 引擎据此把文档标记为已保存。
+   */
+  private async pickSave(id: number, name: string): Promise<void> {
+    if (this.busy) {
+      native.pickFailed(id, '另一个文件对话框还没处理完');
+      return;
+    }
+    this.busy = true;
+    try {
+      const src: string = this.dataDir + '/exports/' + name;
+      const file = fs.openSync(src, fs.OpenMode.READ_ONLY);
+      const size: number = fs.statSync(file.fd).size;
+      const buffer: ArrayBuffer = new ArrayBuffer(size);
+      fs.readSync(file.fd, buffer);
+      fs.closeSync(file);
+
+      let uri: string = this.savedTo.get(name) ?? '';
+      if (uri.length === 0) {
+        const viewPicker = new picker.DocumentViewPicker(this.getUIContext().getHostContext() as common.Context);
+        const uris: string[] = await viewPicker.save({ newFileNames: [name] });
+        if (uris.length === 0) {
+          native.pickCancel(id);
+          return;
+        }
+        uri = uris[0];
+        this.savedTo.set(name, uri);
+      }
+      const out = fs.openSync(uri, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      fs.writeSync(out.fd, buffer);
+      fs.closeSync(out);
+
+      AppStorage.setOrCreate(AppConstants.KEY_SAVE_STATUS, '已保存 ' + name);
+      native.pickSaved(id, src);
+      console.info('[VectorCraft] pickSaved ' + name + ' -> ' + uri);
+    } catch (err) {
+      const e = err as BusinessError;
+      console.error('[VectorCraft] 保存失败: ' + JSON.stringify(e));
+      native.pickFailed(id, e.message);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /**
+   * 把一个选中的文件读成「名字 + 字节」。
+   *
+   * 引擎不认识的后缀（HEIC、RAW、无后缀…）先让系统解码成 JPEG —— RAW 走的就是这条：
+   * 系统能解就按位图打开，解不了会 toast「无法打开 … 不支持该文件格式」。
+   */
+  private async readForOpen(uri: string): Promise<OpenPayload | undefined> {
+    const name: string = Index.fileNameOf(uri);
+    const ext: string = Index.extOf(name);
+    const isDoc: boolean = Index.DOC_EXTS.indexOf(ext) >= 0;
+    const isNativeBitmap: boolean = Index.NATIVE_BITMAP_EXTS.indexOf(ext) >= 0;
+    if (!isDoc && !isNativeBitmap) {
+      const jpeg: ArrayBuffer | undefined = await this.decodeWithSystem(uri, name);
+      if (jpeg === undefined) {
+        return undefined;
+      }
+      // 后缀换成 .jpg：打开/置入对话框显示的是这个名字，堆成 photo.dng.jpg 很难看。
+      const dot: number = name.lastIndexOf('.');
+      return { name: (dot > 0 ? name.substring(0, dot) : name) + '.jpg', bytes: jpeg };
+    }
+    const bytes: ArrayBuffer | undefined = Index.readBytes(uri);
+    if (bytes === undefined) {
+      this.toast('读取 ' + name + ' 失败');
+      return undefined;
+    }
+    return { name: name, bytes: bytes };
   }
 
   /** picker 返回的 uri 末段就是文件名，可能带百分号编码；解不开就原样用。 */
@@ -1053,7 +1127,7 @@ struct Index {
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .margin({ top: 14 })
-        Text('v2.2.0 · VectorCraft 0.24.1 引擎')
+        Text('v2.2.0 · VectorCraft 0.25.3 引擎')
           .fontSize(12)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 4 })

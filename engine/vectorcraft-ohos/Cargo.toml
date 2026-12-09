@@ -18,6 +18,39 @@ crate-type = ["cdylib"]
 vectorcraft-engine = { workspace = true }
 # The editor UI, unchanged: it takes no eframe dependency, the host drives logic/ui itself.
 vectorcraft-ui-egui = { workspace = true }
+# 注入系统字库（`set_platform_font_files`）：0.25 起上游有公开入口，不用再给 fontdb/dirs.rs 打补丁。
+vectorcraft-text = { workspace = true }
+# 0.25 起文件选择器归 `craft::host::Files`（`Services.open_async` 等已删除）：
+# 宿主要实现这个 trait，并换到 `VectorcraftApp.host` 上。
+# 每帧的驱动也挪进了 craft 的 `shell::embed`（`VectorcraftApp::logic` 已并入 `app.ui`），
+# 所以 features 与上游 ui-egui 保持一致，别把 shell/window 那套裁掉。
+craft = { workspace = true, features = [
+    "ui",
+    "automation",
+    "cms",
+    "color-ui",
+    "draw",
+    "font-catalog",
+    "font-catalog-system",
+    "font-manager",
+    "imaging",
+    "keymap",
+    "layers",
+    "menu",
+    "pages",
+    "pdf",
+    "platform",
+    "platform-clipboard",
+    "print",
+    "quit",
+    "settings",
+    "table",
+    "text",
+    "text-find",
+    "text-font-picker",
+    "tracked",
+    "window",
+] }
 egui = { workspace = true }
 # 0.24 起上游把 egui / egui-wgpu 换成 storytold 的 git fork（工作区 [patch.crates-io] 已重定向），
 # 版本号跟着上游走；wgpu 仍是 crates.io 的 30.x。
