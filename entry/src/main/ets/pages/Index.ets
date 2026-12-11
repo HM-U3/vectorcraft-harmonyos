@@ -890,6 +890,9 @@ struct Index {
           }
           try {
             native.touch(phase, t.x, t.y);
+            if (phase !== 1) {
+              console.info('[VectorCraft] touch phase=' + phase + ' x=' + t.x + ' y=' + t.y);
+            }
           } catch (err) {
             console.error('[VectorCraft] native.touch 异常: ' + JSON.stringify(err));
           }

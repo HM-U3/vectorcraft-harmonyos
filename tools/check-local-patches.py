@@ -97,6 +97,12 @@ HOST_025 = [
         "vectorcraft_text::set_platform_font_files(ohos_system_fonts);",
         "fn ohos_system_fonts() -> Vec<String>",
     ], []),
+    # 0.25 起运行时由宿主安装：漏了就会「界面全英文 + 所有按钮失效」。
+    ("P15", "宿主自己 embed::install 安装 craft 运行时", HOST, [
+        "craft::ui::shell::embed::install(&ctx, spec, &fonts)",
+        "craft::ui::InstallSpec::new(",
+        "craft::window::system::NoWindows",
+    ], []),
 ]
 
 # 配置类：只提示，不算未通过（换台机器 clone 下来本来就是另一套配置）

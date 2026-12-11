@@ -484,6 +484,19 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     surface.configure(&device, &config);
 
     let ctx = Context::default();
+    // 0.25 起 craft 的运行时必须由宿主**自己装一次**（eframe 宿主在 `app::run` 里装）。
+    // 不装的话：`frame_input` 返回的语言/host 没人接收，`i18n::current()` 永远停在英文；
+    // 指针事件也没进 craft 的输入插件，于是菜单、按钮、面板一律点不动 —— 界面看着完全正常却全是死的。
+    // 鸿蒙没有 winit 那套窗口系统，用 `NoWindows`（指针位置/显示器信息一律“不知道”）。
+    let fonts = craft::ui::fonts::UiFonts::new(&craft::ui::fonts::I18nScripts);
+    let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::window::system::NoWindows));
+    match craft::ui::shell::embed::install(&ctx, spec, &fonts) {
+        Ok(_stack) => logi!("[vectorcraft-ohos] craft runtime installed"),
+        Err(err) => {
+            loge!("[vectorcraft-ohos] runtime install failed: {err}");
+            return;
+        }
+    }
     // 系统字库注入要在 `VectorcraftApp::new` 之前（它一进去就 `FontDb::global().scan_in_background()`）。
     // 0.25 的 `system_font_dirs()` 会并上 `platform_font_files()`，所以在这里列出 /system/fonts
     // 即可，画布与导出共用这份字体库 —— 生僻字不再是空白。

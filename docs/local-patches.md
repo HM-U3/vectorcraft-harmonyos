@@ -145,6 +145,16 @@ python tools/check-local-patches.py
 
 ## 3.5 0.25 的架构适配（不是"补丁"，但没有它就编译不过 / 菜单点不动）
 
+### P15 宿主必须自己 `embed::install` 一次（**漏了就全英文 + 按钮全失效**）
+
+| 项 | 内容 |
+|---|---|
+| 锚点 | `craft::ui::shell::embed::install(&ctx, spec, &fonts)`，在 `Context::default()` 之后、`VectorcraftApp::new` 之前 |
+| 背景 | 0.24 的运行时是 `app.logic(&ctx)` 每帧自己驱动；0.25 把它拆成 `embed::before_input` + 一条安装好的运行时插件。eframe 宿主在 `app::run` 里装（`crates/ui-shell/src/shell/app.rs`），**自己写循环的宿主必须照做**，否则 `frame_input` 返回的语言/host 没人接收、指针事件也进不了 craft 的输入插件 |
+| 症状 | 界面渲染完全正常，但**整屏英文**（`i18n::current()` 停在 EN）、**任何按钮/菜单/面板都点不动**、CJK 标题变豆腐块（`follow_language` 没跑，UI 字体没换） |
+| 改法要点 | `let fonts = craft::ui::fonts::UiFonts::new(&craft::ui::fonts::I18nScripts);`<br>`let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::window::system::NoWindows));`<br>`craft::ui::shell::embed::install(&ctx, spec, &fonts)?;`<br>鸿蒙没有 winit，窗口系统用 `NoWindows`（指针位置/显示器一律"不知道"）；`before_ui` 不用调（它只管 eframe 的窗口尺寸/最大化） |
+| 验证 | 起始日志出现 `[vectorcraft-ohos] craft runtime installed`；界面按系统语言显示中文；菜单能点开 |
+
 ### P12 `craft::host::Files` + 每帧过 craft 的 embed 层
 
 | 项 | 内容 |
