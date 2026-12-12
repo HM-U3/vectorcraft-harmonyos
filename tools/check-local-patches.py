@@ -103,6 +103,11 @@ HOST_025 = [
         "craft::ui::InstallSpec::new(",
         "craft::window::system::NoWindows",
     ], []),
+    # 语言（i18n::set_current）在 tick 里，官方宿主每帧都调；漏了就是整屏英文 + 标题豆腐块。
+    ("P16", "每帧调 app.tick（语言/后台任务都在里面）", HOST, [
+        "app.tick(&ctx);",
+        "vectorcraft_ui_egui::configure_ui_fonts(&ctx, app.ui_language(), None)",
+    ], []),
 ]
 
 # 配置类：只提示，不算未通过（换台机器 clone 下来本来就是另一套配置）

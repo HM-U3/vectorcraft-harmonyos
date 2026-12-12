@@ -484,19 +484,6 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     surface.configure(&device, &config);
 
     let ctx = Context::default();
-    // 0.25 起 craft 的运行时必须由宿主**自己装一次**（eframe 宿主在 `app::run` 里装）。
-    // 不装的话：`frame_input` 返回的语言/host 没人接收，`i18n::current()` 永远停在英文；
-    // 指针事件也没进 craft 的输入插件，于是菜单、按钮、面板一律点不动 —— 界面看着完全正常却全是死的。
-    // 鸿蒙没有 winit 那套窗口系统，用 `NoWindows`（指针位置/显示器信息一律“不知道”）。
-    let fonts = craft::ui::fonts::UiFonts::new(&craft::ui::fonts::I18nScripts);
-    let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::window::system::NoWindows));
-    match craft::ui::shell::embed::install(&ctx, spec, &fonts) {
-        Ok(_stack) => logi!("[vectorcraft-ohos] craft runtime installed"),
-        Err(err) => {
-            loge!("[vectorcraft-ohos] runtime install failed: {err}");
-            return;
-        }
-    }
     // 系统字库注入要在 `VectorcraftApp::new` 之前（它一进去就 `FontDb::global().scan_in_background()`）。
     // 0.25 的 `system_font_dirs()` 会并上 `platform_font_files()`，所以在这里列出 /system/fonts
     // 即可，画布与导出共用这份字体库 —— 生僻字不再是空白。
@@ -511,6 +498,23 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     // 0.25：文件选择器从 `Services` 挪到了 `craft::host::Host`。`host` 是公开字段，
     // 用 `with_files` 只换掉文件服务、保留它自己建好的 i18n/settings/jobs —— 不用给上游打补丁。
     app.host = Arc::new(app.host.with_files(files().clone()));
+    // 0.25 起 craft 的运行时必须由宿主**自己装一次**（eframe 宿主在 `app::run` 里装），
+    // 而且必须在 App 建好之后装：字体栈要按 `app.ui_language()` 选（CJK 行靠它决定），
+    // 用官方 `configure_ui_fonts` 才能带上 craft 自带字体与「按需从系统字体补字形」的加载器；
+    // 直接 `UiFonts::new(&I18nScripts)` 缺这两样，中文标题会变成豆腐块。
+    //
+    // 不装的话：`frame_input` 返回的语言/host 没人接收、指针事件也进不了 craft 的输入插件，
+    // 菜单、按钮、面板一律点不动 —— 界面看着完全正常却全是死的。
+    // 鸿蒙没有 winit 那套窗口系统，用 `NoWindows`（指针位置/显示器信息一律“不知道”）。
+    let fonts = vectorcraft_ui_egui::configure_ui_fonts(&ctx, app.ui_language(), None);
+    let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::window::system::NoWindows));
+    match craft::ui::shell::embed::install(&ctx, spec, &fonts) {
+        Ok(_stack) => logi!("[vectorcraft-ohos] craft runtime installed (ui language {:?})", app.ui_language()),
+        Err(err) => {
+            loge!("[vectorcraft-ohos] runtime install failed: {err}");
+            return;
+        }
+    }
     logi!("[vectorcraft-ohos] surface {}x{} @{dpi:.2}x, {format:?}, present {present_mode:?}", width, height);
 
     let renderer = Arc::new(egui::mutex::RwLock::new(egui_wgpu::Renderer::new(&device, format, egui_wgpu::RendererOptions::default())));
@@ -587,6 +591,10 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
         // 它把上一帧收集到的菜单命令、字体预览结束等 `FrameOutput` 交给 `frame_input`，
         // 并把我们的 Host（含 Files）安装进 Context。漏了这一步，菜单点了不执行、文件对话框也不开。
         craft::ui::shell::embed::before_input(&ctx, |out| app.frame_input(out));
+        // 0.25 的官方宿主（eframe 的 `logic`）每帧都会调 `app.tick`：界面语言就在里面
+        // （`i18n::set_current`）、还有后台保存/导出、插件事件、恢复、字体与剪贴板轮询、
+        // 偏好持久化。漏掉它 → 整屏英文、标题豆腐块、后台任务永不推进。
+        app.tick(&ctx);
 
         let output = ctx.run_ui(raw_input, |ui| {
             app.ui(ui);
