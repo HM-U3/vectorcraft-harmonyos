@@ -4,6 +4,7 @@ import { picker, fileIo as fs } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { i18n } from '@kit.LocalizationKit';
+import { inputMethod } from '@kit.IMEKit';
 import display from '@ohos.display';
 import native from 'libvectorcraft_native.so';
 import { AppConstants, SurfaceMetrics } from '../common/Constants';
@@ -675,6 +676,15 @@ struct Index {
         this.focusIme(50);
         this.focusIme(240);
       } else {
+        // 只把焦点挪走并移除隐藏输入框，鸿蒙不会自己收键盘 —— 例如新建文档面板关了、
+        // 或者离开文字工具之后，输入法会一直浮在那里挡住界面。必须显式结束输入会话。
+        try {
+          inputMethod.getController().stopInputSession().catch((err: BusinessError) => {
+            console.warn('[VectorCraft] 收起输入法失败: ' + JSON.stringify(err));
+          });
+        } catch (err) {
+          console.warn('[VectorCraft] 收起输入法异常: ' + JSON.stringify(err));
+        }
         this.getUIContext().getFocusController().requestFocus('vc_root');
       }
     } catch (err) {

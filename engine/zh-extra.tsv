@@ -627,3 +627,325 @@ New Document	新建文档
 Blank Document Presets ({n})	空白文档预设（{n}）
 Your Recent Items ({n})	最近使用的项目（{n}）
 Saved Presets	已保存的预设
+  ·  Proxy preview	  ·  代理预览
+  ·  {count} colors	  ·  {count} 种颜色
+1 bit	1 位
+12 Columns	12 列
+16 bit	16 位
+24 bits/pixel	24 位/像素
+32 bit	32 位
+32 bits/pixel	32 位/像素
+5 Columns, 3 Rows	5 列 3 行
+8 Columns	8 列
+8 bit	8 位
+A built-in workspace has this name.	内置工作区已使用此名称。
+A preset with this name already exists.	已存在同名的预设。
+A saved workspace has this name. OK replaces it.	已保存的工作区使用了此名称，点击「确定」将替换它。
+About {app}	关于 {app}
+Adaptive	自适应
+Add Open Files	添加已打开的文件
+Add a size	添加尺寸
+Add the files to load	添加要载入的文件
+All Slices	所有切片
+All User Slices	所有用户切片
+Alt-click to edit the template	按住 Alt 单击可编辑模板
+An output intent needs a profile or a condition identifier: the output condition and registry are left out	输出意图需要配置文件或条件标识符：输出条件和注册表已省略
+Anchor	锚点
+Anti-aliasing	消除锯齿
+Any except extracting pages	除提取页面外的任意操作
+Applies at next launch.	下次启动时生效。
+At most 256 document presets can be saved	最多可保存 256 个文档预设
+Background Color	背景颜色
+Baseline ("Standard")	基线（标准）
+Baseline Optimized	基线（优化）
+Bicubic	两次立方
+Bicubic (smooth gradients)	两次立方（平滑渐变）
+Bicubic Sharper (reduction)	两次立方（较锐利）（缩小）
+Bicubic Smoother (enlargement)	两次立方（较平滑）（放大）
+Bilinear	两次线性
+Bits/Pixel	位/像素
+Black-White	黑白
+Blank Document Presets	空白文档预设
+Browse…	浏览…
+CMYK profile in effect	生效的 CMYK 配置文件
+Cancel Optimize	取消优化
+Canvas Size	画布大小
+Canvas extension color	画布扩展颜色
+Capture	截取
+Center Columns	居中列
+Changes allowed	允许的更改
+Choose File…	选择文件…
+Choose a folder to load	选择要载入的文件夹
+Clear Existing Guides	清除现有参考线
+Clear search	清除搜索
+Clipboard	剪贴板
+Closest found: {size} for a target of {target}	最接近的结果：{size}（目标 {target}）
+Color Picker (Guides)	颜色拾取器（参考线）
+Color Picker (Proxy Color)	颜色拾取器（代理颜色）
+Color Profile	颜色配置文件
+Color Table Menu	颜色表菜单
+Color conversion	颜色转换
+Colours are written as device CMYK, without profiles.	颜色以设备 CMYK 写入，不带配置文件。
+Commands	命令
+Commenting, filling in form fields and signing	添加注释、填写表单域和签名
+Compatibility	兼容性
+Condition identifier	条件标识符
+Constrain Proportions	约束比例
+Constrain proportions	约束比例
+Convert to destination	转换为目标
+Convert to destination (preserve numbers)	转换为目标（保留数值）
+Copyright and Contact Info	版权和联系信息
+Could not read {file}: {reason}	无法读取 {file}：{reason}
+Could not save {file}: {reason}	无法保存 {file}：{reason}
+Couldn't get the list of languages: {error}	无法获取语言列表：{error}
+Couldn't install: {error}	无法安装：{error}
+Couldn't turn on downloading: {error}	无法开启下载：{error}
+Create New Snapshot	新建快照
+Current Size	当前大小
+Custom background color	自定义背景颜色
+Default Size	默认大小
+Default {app} Size	默认 {app} 大小
+Delete Current State	删除当前状态
+Desired File Size (K)	目标文件大小（K）
+Destination	目标
+Destination: no RGB or CMYK profile is called “{name}”	目标：没有名为“{name}”的 RGB 或 CMYK 配置文件
+Destination: {standard} files are CMYK, and “{name}” is an RGB profile	目标：{standard} 文件为 CMYK，而“{name}”是 RGB 配置文件
+Differences from the preset	与预设的差异
+Diffusion	扩散
+Discard Layers and Save a Copy	放弃图层并存储副本
+Document Profile	文档配置文件
+Don't Color Manage	不进行颜色管理
+Don't include profiles	不包含配置文件
+Don't show again	不再显示
+Downsampling	缩减取样
+Drag to pan · {modifier}+scroll to zoom · Double-click to fit	拖动平移 · {modifier}+滚轮缩放 · 双击适配
+Each side must be 1 to {max} pixels.	每条边必须为 1 到 {max} 像素。
+Edit Selected Guides	编辑所选参考线
+Embed Color Profile	嵌入颜色配置文件
+Encryption	加密
+Every option matches {preset}.	所有选项均与 {preset} 一致。
+Export Preset	导出预设
+Export size must be within 1–300,000 pixels	导出尺寸必须在 1–300,000 像素之间
+Exporting several sizes at once needs a folder, which this build can't write to; export one size at a time	一次导出多个尺寸需要可写入的文件夹，此版本无法写入；请一次导出一个尺寸
+File Settings	文件设置
+Filling in form fields and signing	填写表单域和签名
+Flattener preset	拼合器预设
+Fonts are embedded as subsets of the characters used: a subset threshold below 100% is not applied	字体会按所用字符的子集嵌入：低于 100% 的子集阈值不会生效
+Foreground	前景
+Generate Mipmaps	生成多级纹理
+Get Language Pack	获取语言包
+Gutter	列间距
+HTML and Images	HTML 和图像
+Height Unit	高度单位
+Height unit	高度单位
+Hex color	十六进制颜色
+Hide password	隐藏密码
+High Quality Print	高品质打印
+High resolution	高分辨率
+History Brush Source	历史记录画笔源
+ICO is limited to 256 × 256 pixels	ICO 最大为 256 × 256 像素
+Include all profiles	包含所有配置文件
+Include destination profile	包含目标配置文件
+Include tagged source profiles	包含带标记的源配置文件
+Including layers will increase file size.	包含图层会增加文件大小。
+Inserting, deleting and rotating pages	插入、删除和旋转页面
+Inset X	内缩 X
+Inset Y	内缩 Y
+Install ({size})	安装（{size}）
+Installing… {percent}	正在安装… {percent}
+Invalid guide layout	参考线布局无效
+JPEG Options	JPEG 选项
+Lab Color	Lab 颜色
+Lanczos (sharp)	Lanczos（锐利）
+Leave both fields empty to remove the password.	两个字段都留空可移除密码。
+Leave empty for automatic size	留空则自动设置大小
+License	许可
+Licenses	许可
+Loaded {file}	已载入 {file}
+Lock Colors	锁定颜色
+Low resolution (150 ppi)	低分辨率（150 ppi）
+Manage presets	管理预设
+Map Colors to Transparent	将颜色映射为透明
+Matte color	杂边颜色
+Medium Blue	中蓝色
+Menus	菜单
+Metadata	元数据
+Move to	移动到
+Nearest Neighbor (hard edges)	邻近（硬边缘）
+New Guide Layout	新建参考线版面
+New Preset	新建预设
+New Size	新建尺寸
+No Dither	无仿色
+No conversion	不转换
+No downsampling	不缩减取样
+No history	无历史记录
+No matching settings	没有匹配的设置
+No pages	没有页面
+No presets	没有预设
+No presets match	没有匹配的预设
+No presets of this type.	没有此类型的预设。
+No profile is called “{name}”: the output intent names it without embedding it	没有名为“{name}”的配置文件：输出意图只引用它，不嵌入
+No properties	无属性
+No saved presets yet.	尚无已保存的预设。
+No sheets	没有工作表
+Note	注释
+Number	编号
+Only you can turn on downloading: click the button yourself. Agents can install once it is on.	只有你能开启下载：请自己点击按钮。开启后代理才能安装。
+Open password	打开密码
+Optimized to {size} for a target of {target}	已优化到 {size}（目标 {target}）
+Order: Hue	顺序：色相
+Order: Luminance	顺序：亮度
+Order: Popularity	顺序：使用频率
+Order: Unsorted	顺序：未排序
+Output To	输出到
+Output condition	输出条件
+Output intent profile	输出意图配置文件
+Output intent profile: no profile is called “{name}”, and a {standard} output intent embeds its profile	输出意图配置文件：没有名为“{name}”的配置文件，而 {standard} 输出意图会嵌入其配置文件
+Output intent profile: no profile is called “{name}”: a {standard} output intent embeds a profile, or names a registered printing condition (condition identifier and registry)	输出意图配置文件：没有名为“{name}”的配置文件；{standard} 输出意图需嵌入配置文件，或指定已注册的印刷条件（条件标识符和注册表）
+Output intent profile: {standard} files print in CMYK, and “{name}” is an RGB profile	输出意图配置文件：{standard} 文件以 CMYK 印刷，而“{name}”是 RGB 配置文件
+Output intent profile: “{name}” is a grey profile, which can't be a {standard} output intent	输出意图配置文件：“{name}”是灰度配置文件，不能作为 {standard} 输出意图
+PDF layers need PDF 1.5 or later: every layer is plain page content	PDF 图层需要 PDF 1.5 或更高版本：所有图层都是普通页面内容
+PDF/A files carry their own output intent: the output intent and Trapped entries are left out	PDF/A 文件自带输出意图：输出意图和陷印条目已省略
+Page {p} of {n}	第 {p} 页，共 {n} 页
+Panel locations are always saved in the workspace.	面板位置始终保存在工作区中。
+Part of	部分
+Password required	需要密码
+Password strength	密码强度
+Passwords can have up to {limit} bytes	密码最多 {limit} 字节
+Percent	百分比
+Permissions need a password: without one they are not applied	权限需要密码：未设置密码时不会生效
+Permissions password	权限密码
+Photo	照片
+Pixel Aspect Ratio	像素长宽比
+Preserve Details	保留细节
+Preset Categories	预设类别
+Preset Details	预设详细信息
+Preset Type	预设类型
+Preset actions	预设操作
+Preset menu	预设菜单
+Preset name	预设名称
+Press Quality	印刷质量
+Prev	上一个
+Preview: page {p} of {n}	预览：第 {p} 页，共 {n} 页
+Preview: sheet {p} of {n}	预览：第 {p} 个工作表，共 {n} 个
+Printer mark type	印刷标记类型
+Printing allowed	允许打印
+Profile inclusion	配置文件包含方式
+Range	范围
+Range `{range}` is empty	范围 `{range}` 为空
+Range `{range}`: `{part}` is not a number from 1 to {count}	范围 `{range}`：`{part}` 不是 1 到 {count} 之间的数字
+Range `{range}`: `{part}` names no number	范围 `{range}`：`{part}` 不是数字
+Range `{range}`: `{part}` runs backwards	范围 `{range}`：`{part}` 的起止顺序相反
+Re-type Password	再次输入密码
+Registry name	注册表名称
+Remove size {n}	移除尺寸 {n}
+Rendering preview	正在渲染预览
+Report	报告
+Resample	重新取样
+Resample method	重新取样方法
+Reset Section	重置本节
+Resolution Unit	分辨率单位
+Resolution unit	分辨率单位
+Restrictive (Web)	严格（Web）
+Run Length	行程长度
+Save HTML and Images	存储 HTML 和图像
+Save Image Pyramid	存储图像金字塔
+Save Transparency	存储透明度
+Save for Web (Legacy)	存储为 Web 所用格式（旧版）
+Saved {file}	已保存 {file}
+Saved {n}	已保存 {n}
+Scale All	缩放全部
+Scale Styles	缩放样式
+Scale must be within 1–1000 percent	缩放必须在 1–1000% 之间
+Search commands, tools and panels…	搜索命令、工具和面板…
+Search settings	搜索设置
+Sections	分节
+Select an artboard or a layer inside one.	请选择画板或画板中的图层。
+Selected Artboards	所选画板
+Selected Slices	所选切片
+Selective	可选择
+Set Password	设置密码
+Set {row} as History Brush Source	将 {row} 设为历史记录画笔源
+Shadow	阴影
+Sheet {p} of {n}	第 {p} 个工作表，共 {n} 个
+Shift to Web Palette	转换为 Web 调色板
+Show password	显示密码
+Size {n}	尺寸 {n}
+Skip Tour	跳过导览
+Smallest File Size	最小文件大小
+Sort By Name	按名称排序
+Square Pixels	方形像素
+Start With	起始于
+Strength: {strength}	强度：{strength}
+Subsample	次取样
+Subset fonts below	子集化字体低于
+Success	成功
+Suffix {n}	后缀 {n}
+TIFF Options	TIFF 选项
+Targa Options	Targa 选项
+That password is not correct.	密码不正确。
+The color table is not available because the preview could not be encoded.	预览无法编码，颜色表不可用。
+The columns or rows, their size and gutter must fit inside the margins.	列或行、其大小和列间距必须位于边距之内。
+The current workspace can't be deleted.	当前工作区无法删除。
+The layout would make too many guides.	该布局会生成过多参考线。
+The margins must leave space inside the target.	边距必须在目标内留出空间。
+The open and permissions passwords must differ	打开密码与权限密码必须不同
+The passwords don't match.	两次输入的密码不一致。
+These settings aren't available yet.	这些设置暂不可用。
+These settings can't be applied yet.	这些设置暂时无法应用。
+These settings can't be applied: {error}	这些设置无法应用：{error}
+This name can't be used.	此名称不可用。
+Thumbnail size	缩略图大小
+Trim mark weight	裁切标记粗细
+Turn on Columns, Rows or Margin.	请开启列、行或边距。
+Turn on Resample to change the number of pixels.	开启「重新取样」以更改像素数量。
+Type Password	输入密码
+Unshift Colors	取消颜色转换
+Untitled-1	未命名-1
+Use	使用
+Version {version}	版本 {version}
+Warning	警告
+Watermark text	水印文本
+Weak	弱
+Web Snap	Web 吸附
+Width Unit	宽度单位
+Width unit	宽度单位
+Working	工作
+Working: {name}	工作：{name}
+Write long pages in points	以点为单位写入长页面
+Zoom in	放大
+Zoom out	缩小
+“{name}” has security restrictions. Enter its permissions password to lift them.	“{name}”有安全限制。请输入其权限密码以解除限制。
+“{name}” is protected. Enter a password to open it.	“{name}”受保护。请输入密码以打开。
+access was denied	访问被拒绝
+the file system reported an error	文件系统报告错误
+the file was not found	找不到该文件
+this is not available here	此处不可用
+{app} Default	{app} 默认
+{field} must be {range} (got {value})	{field} 必须为 {range}（当前为 {value}）
+{name} (built-in)	{name}（内置）
+{name} (modified)	{name}（已修改）
+{name} in degrees	{name}（度）
+{name} opacity	{name} 不透明度
+{name} {row}, {column}	{name} {row}，{column}
+{n} match	{n} 个匹配
+{n} matches	{n} 个匹配
+{n} of {total}	{n}/{total}
+{pane}: {first}, {second}	{pane}：{first}，{second}
+{seconds} sec @ {speed}	{seconds} 秒 @ {speed}
+{setting}: {value}	{setting}：{value}
+{shown} of {n} results. Keep typing to narrow them.	显示 {shown}/{n} 个结果。继续输入可缩小范围。
+{size} (was {old})	{size}（原为 {old}）
+{size} · {mode}, {depth}	{size} · {mode}，{depth}
+{title} · {size} · {mode} · {background}	{title} · {size} · {mode} · {background}
+{width} × {height} {unit} @ {resolution}	{width} × {height} {unit} @ {resolution}
+{standard} files can't be password-protected: remove the passwords or choose no standard	{standard} 文件不能设密码：请移除密码或选择无标准
+{standard} files can't be {version}	{standard} 文件不能是 {version}
+{standard} files can't carry editing data: turn off Preserve editing capabilities	{standard} 文件不能包含编辑数据：请关闭「保留编辑功能」
+{standard} files can't have PDF layers: turn off Create PDF layers	{standard} 文件不能包含 PDF 图层：请关闭「创建 PDF 图层」
+{version} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing	{version} 无法限制为低分辨率打印：请选择 PDF 1.4 或更高版本，或允许高分辨率打印
+{version} encryption covers the metadata too: plaintext metadata needs PDF 1.5 or later	{version} 的加密也会覆盖元数据：需要 PDF 1.5 或更高版本才能保留明文元数据
+{version} encrypts with a 40-bit key, which can be searched in minutes: choose PDF 1.6 or later for stronger protection	{version} 使用 40 位密钥加密，几分钟内即可被破解：请选择 PDF 1.6 或更高版本以获得更强保护
+{version} passwords can have up to {limit} ASCII characters (PDF 1.7 and later take any)	{version} 密码最多 {limit} 个 ASCII 字符（PDF 1.7 及以上不限）
+{width} × {height}	{width} × {height}
+DDS Options	DDS 选项
