@@ -114,6 +114,19 @@ HOST_025 = [
         "app_face(\"ohos-cjk\"",
         "/system/fonts/HarmonyOS_Sans_SC.ttf",
     ], []),
+    # 上游 zh-hans.tsv 缺一大截；译文在 engine/zh-extra.tsv，编译前由脚本补进源码树。
+    ("P18", "中文词条：zh-extra.tsv 补进上游语言目录", "tools/apply-zh-extra.py", [
+        "engine\", \"zh-extra.tsv\"",
+        "if (\"\", source) in have:",
+    ], []),
+    ("P18b", "构建脚本每次编译前都补中文词条", "tools/build_engine_native/build_ohos.sh", [
+        "python \"$ZH_TOOL\" \"$SRC\"",
+    ], []),
+    # 学习卡片/教程是「英文数据」，上游有意不翻；宿主侧的渲染要过一遍 tl!。
+    ("P19", "学习内容与帮助搜索的标题走译文", "engine/ui-zh.patch", [
+        "tl!(skill.title)",
+        "tl!(tutorial.title)",
+    ], []),
 ]
 
 # 配置类：只提示，不算未通过（换台机器 clone 下来本来就是另一套配置）

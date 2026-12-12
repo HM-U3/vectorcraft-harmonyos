@@ -1,0 +1,629 @@
+(No artwork selected)	（未选择图稿）
+A data set needs a name	数据集需要名称
+A linked color swatch can only be applied in its own document.	链接色板只能应用于它所在的文档。
+Action	动作
+Active Artboard	活动画板
+Active Artboard Only	仅活动画板
+Add Around Object	围绕对象添加
+Add Artboards When Full	满时添加画板
+Add Command	添加命令
+Add This Color to Swatches	将此颜色添加到色板
+Add art with Add as Single Graphic, or drop art here.	用「添加为单一图形」添加图稿，或将图稿拖放到此处。
+Add as Single Graphic	添加为单一图形
+Add to	添加到
+Adjustments	调整
+Agents can't change the agent settings: the person sets them in Preferences › AI Integrations.	代理无法更改代理设置：需由用户在「偏好设置 › AI 集成」中设置。
+Agents use VectorCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	代理可在没有窗口的情况下使用 VectorCraft。开启套件的 AI-MCP 开关后，可用 ArtCraft Launcher 的「设置 › AI 代理」开关让它们进入已打开的窗口。
+Align To	对齐到
+Always Export Group as Block Reference	始终将组导出为块参照
+An artboard selected when the dialog opened was removed.	打开对话框时选中的画板已被删除。
+Anchor Point of Perspective Artwork	透视图形的锚点
+Another edit was canceled. The stop is selected again.	另一项编辑已取消，已重新选中该色标。
+Apply Alternate	应用备选字形
+Apply Font	应用字体
+Apply a saved preset first	请先应用已保存的预设
+Apply {filter}	应用 {filter}
+Arrow Style	箭头样式
+Art box	画稿框
+Artboard Layout	画板布局
+Artboard Options can only change the document where it was opened.	「画板选项」只能更改打开它的那个文档。
+Artboards:	画板：
+Automatic Plane Positioning	自动平面定位
+Available	可用
+Blade Offset (mm):	刀偏（mm）：
+Blend Mode	混合模式
+Bottom Left Corner	左下角
+Bottom Right Corner	右下角
+Brightness Jitter	亮度抖动
+Bullets and Numbering can only change the document where it was opened.	「项目符号和编号」只能更改打开它的那个文档。
+CMYK Values	CMYK 值
+CSS code	CSS 代码
+CSS hsl()	CSS hsl()
+CSS oklch()	CSS oklch()
+CSS rgb()	CSS rgb()
+Cell Value	单元格值
+Character Alternates	字符备选字形
+Character Set	字符集
+Characters	字符
+Checks update after edits. Linked files are rechecked every two seconds.	编辑后检查会更新。链接文件每两秒重新检查一次。
+Choose Size, Rotation or Stacking Order.	请选择大小、旋转或堆叠顺序。
+Choose how to merge the template first.	请先选择合并模板的方式。
+Circle Center	圆心
+Circle Radii Lines	圆半径线
+Closest Passing Color	最接近的通过颜色
+Code	代码
+Coincidence	重合
+Color Bars	色标条
+Color Groups	颜色组
+Color display	颜色显示
+Color mode	颜色模式
+Color vision preview	色觉预览
+Column Type	列类型
+Composite Font	复合字体
+Composite Fonts can only change the document where it was opened.	「复合字体」只能更改打开它的那个文档。
+Concept to Vector	概念转矢量
+Connect tangents	连接切线
+Copied finding	已复制问题
+Copies per Row:	每行份数：
+Copy Color As	复制颜色为
+Copy Finding	复制问题
+Copy Line	复制行
+Copy Location	复制位置
+Corner options	转角选项
+Couldn't get the list of Language packs: {error}	无法获取语言包列表：{error}
+Couldn't install the {language} Language pack: {error}	无法安装 {language} 语言包：{error}
+Couldn't remove the {language} Language pack: {error}	无法移除 {language} 语言包：{error}
+Create Font Sheet	创建字体表
+Create New Document from Current State	从当前状态新建文档
+Create Screen Print Marks	创建丝网印刷标记
+Create this color group in the document that opened the dialog.	请在打开该对话框的文档中创建此颜色组。
+Crop Box	裁切框
+Current Fill	当前填色
+Cut order, by start point in mm: {starts}.	按起点（mm）排序的切割顺序：{starts}。
+DWG Options	DWG 选项
+DXF and DWG Drawings	DXF 和 DWG 图形
+Define Grid can only change the document where it was opened.	「定义网格」只能更改打开它的那个文档。
+Delete Brushes	删除画笔
+Delete Effect	删除效果
+Delete Effects	删除效果
+Delete Fill	删除填色
+Delete Gradient Preset	删除渐变预设
+Delete Items	删除项目
+Delete Stroke	删除描边
+Deselect any selected blends before applying the options for new blends.	请先取消选中已选的混合对象，再应用新建混合的选项。
+Designs	设计
+Digits:	位数：
+Dimension Lines	尺寸线
+Dimension Text	尺寸文字
+Dimension Type	尺寸类型
+Disable Listed Plug-ins and Continue	禁用列出的增效工具并继续
+Distance from the media's top edge.	距介质上边缘的距离。
+Dither Amount:	抖动数量：
+Do you want to reset profiles?	要重置配置文件吗？
+Document Setup can only change the document where it was opened.	「文档设置」只能更改打开它的那个文档。
+Document colors	文档颜色
+Documents	文档
+Downloading is off. Install or Refresh List turns it on, for every Craft app.	下载已关闭。「安装」或「刷新列表」会为所有 Craft 应用开启下载。
+Dry Run	试运行
+Dry run: {lines} commands, {bytes} bytes. Nothing was sent.	试运行：{lines} 条命令，{bytes} 字节。未发送任何内容。
+Duplicate Brushes	复制画笔
+Duplicate Effects	复制效果
+Duplicate Fill	复制填色
+Duplicate Items	复制项目
+Duplicate Stroke	复制描边
+Each Design Represents	每个设计代表
+Edit Effect…	编辑效果…
+Edit Points Only	仅编辑锚点
+End	结束
+Events	事件
+Every Other Column	每隔一列
+Every Other Row	每隔一行
+Every Style	所有样式
+Expand as Wireframes	扩展为线框
+Export Asset…	导出资源…
+Export Cut File	导出切割文件
+Export {count} Assets…	导出 {count} 个资源…
+Extension Lines	延伸线
+External References	外部参照
+Eyedropper: click the art to sample the point's colour	吸管：单击图稿以取样该点的颜色
+Eyedropper: click the source image to sample the ignored color	吸管：单击源图像以取样要忽略的颜色
+Face	面
+Fidelity	保真度
+File Info can only change the document it was opened for.	「文件信息」只能更改打开它的那个文档。
+File Name and Date	文件名和日期
+Fill the Artboard	填充画板
+Finding printers. PDF File and Done are available.	正在查找打印机。此时可使用「PDF 文件」和「完成」。
+Findings	检查结果
+Finish the active edit before applying Bullets and Numbering.	请先完成当前编辑，再应用项目符号和编号。
+Finish the active edit before applying Split Into Grid.	请先完成当前编辑，再应用「分割为网格」。
+Finish the active edit before confirming.	请先完成当前编辑再确认。
+Finish the active edit first.	请先完成当前编辑。
+Finish the current edit before applying Blend Options.	请先完成当前编辑，再应用「混合选项」。
+Finish the current edit before applying the effect	请先完成当前编辑，再应用该效果
+Finish the current edit before applying the effects	请先完成当前编辑，再应用这些效果
+Finish the current edit before changing this swatch	请先完成当前编辑，再更改此色板
+Finish the current edit before converting its images	请先完成当前编辑，再转换其图像
+Finish the current edit before drawing the flare	请先完成当前编辑，再绘制光晕
+Fixed Number of Digits	固定位数
+Flattener options	拼合器选项
+Flood Fill Artboards	填充画板
+Fold line roles	折线角色
+Folder Name	文件夹名称
+Font Names Containing:	包含以下文字的字体名称：
+Font Style	字体样式
+For Fractions	用于分数
+Force:	压力：
+From Center	从中心
+Gap Length	间隙长度
+Gap Preview Color	间隙预览颜色
+Generate	生成
+Getting the list of languages…	正在获取语言列表…
+Glyph Scaling	字符缩放
+Gradient Fill	渐变填色
+Graphic handles	图形控制柄
+Grid Colors: {number}	网格颜色：{number}
+HSB	HSB
+Harmony wheel	和谐色轮
+Hex	十六进制
+Hex Color	十六进制颜色
+Hex with Alpha	带 Alpha 的十六进制
+Hide Effect	隐藏效果
+Hide Fill	隐藏填色
+Hide Plate	隐藏印版
+Hide Presets	隐藏预设
+Hide Stroke	隐藏描边
+High Quality	高品质
+Horizontal Gap	水平间隙
+Hue Jitter	色相抖动
+Image Resolution	图像分辨率
+Image resolution is below the minimum	图像分辨率低于最小值
+Included files not listed: {count}	未列出的包含文件：{count}
+Ink:	油墨：
+Insert Glyph	插入字符
+Insert Selected	插入所选内容
+Inset:	内缩：
+Install	安装
+Installed	已安装
+Installing… {percent}%	正在安装… {percent}%
+Intersection of Gridlines	网格线交点
+Isolation mode	隔离模式
+Isolation path	隔离路径
+Issues	问题
+Join to Open Path Ends	连接到开放路径端点
+Keep Ends of Selected Segments	保留所选线段端点
+Key Color	键控颜色
+Label Each Font	标注每个字体
+Label:	标签：
+Language packs add spelling and hyphenation for languages other than English. They are shared with the other Craft apps.	语言包为英语以外的语言提供拼写检查和断字，并与其他 Craft 应用共享。
+Language packs aren't available: there is no font store folder for this user.	语言包不可用：此用户没有字体存储文件夹。
+Language packs can't be installed in the browser yet: only English is spell-checked here.	浏览器中暂时无法安装语言包：此处只对英语进行拼写检查。
+Layer Options can only change the document it was opened for.	「图层选项」只能更改打开它的那个文档。
+Layer:	图层：
+Leading Zeros	前导零
+Lens	透镜
+Letter Spacing	字符间距
+Light Settings	光照设置
+Limit to Library	限制到库
+Line Angle	线条角度
+Line Gap	行间隙
+Line Length	线条长度
+Linked file changed; update it before delivery	链接文件已更改；交付前请先更新
+Linked file is missing	链接文件缺失
+Linked files	链接文件
+Loading color profiles requires a desktop file picker.	加载颜色配置文件需要桌面版文件选择器。
+Locate…	定位…
+Low Quality	低品质
+Machine:	机器：
+Make Numbers Sequence	生成编号序列
+Making the Concept to Vector styles	正在生成「概念转矢量」样式
+Manage Profiles	管理配置文件
+Map Art surface	贴图艺术表面
+Mapped graphic	已贴图稿
+Mapped graphics	已贴图稿
+Margin:	边距：
+Matching fonts	匹配字体
+Materials	材质
+Media Length (mm):	介质长度（mm）：
+Media Width (mm):	介质宽度（mm）：
+Media: {width} mm wide.	介质：宽 {width} mm。
+Media: {width} × {length} mm.	介质：{width} × {length} mm。
+Medium Quality	中品质
+Metallic	金属
+Minimum PPI:	最低 PPI：
+Mirror Horizontally	水平镜像
+Mirror Vertically	垂直镜像
+Missing font style; closest style will be used	缺少字体样式；将使用最接近的样式
+Missing font; fallback will be used	缺少字体；将使用替代字体
+NEW DOCUMENT PROFILES	新建文档配置文件
+Name the layer.	请为图层命名。
+Names no file	未指定文件
+Needs attention	需要处理
+New Color	新建颜色
+No Color	无颜色
+No JavaScript files linked	未链接 JavaScript 文件
+No Language packs are installed.	未安装任何语言包。
+No gradient to save	没有可保存的渐变
+No library is open	未打开任何库
+No matching commands	没有匹配的命令
+No matching images	没有匹配的图像
+No media size: the preview shows the cut's own box.	未设置介质尺寸：预览显示切割自身的范围。
+No plug-in failed to load	没有增效工具加载失败
+No window to show the dialog in.	没有可显示该对话框的窗口。
+Not checked	未检查
+Not found: {path}	未找到：{path}
+Notes	注释
+Nothing is selected.	未选中任何内容。
+Number of Decimals	小数位数
+Number to Last Text	编号到最后一个文本
+Object type	对象类型
+Offline Image Trace styles, made on this computer	离线图像描摹样式（在本机创建）
+Offline styles do not use prompts	离线样式不使用提示词
+One of the artboards being renamed no longer exists.	正在重命名的画板之一已不存在。
+Opacity mask thumbnails	不透明度蒙版缩略图
+Open Export As from the drawing you want to export	请在要导出的图形中打开「导出为」
+Open a document before drawing a shape	请先打开文档再绘制形状
+Open a document to check it before delivery.	打开文档以便在交付前检查。
+Open a document to convert lengths.	打开文档以转换长度。
+Open a document to see its properties.	打开文档以查看其属性。
+Open a drawing to convert its images	打开图形以转换其图像
+Open the original drawing to continue with Recolor with Preset.	请打开原始图形以继续「使用预设重新着色」。
+Open-source vector illustration in pure Rust.	用纯 Rust 编写的开源矢量插图工具。
+Overcut (mm):	过切（mm）：
+Overprints	叠印
+Package can only save and collect the document where it was opened.	「打包」只能保存并收集打开它的那个文档。
+Packs come from a test list: {source}	语言包来自测试列表：{source}
+Page Information	页面信息
+Page preview	页面预览
+Paint Stops At	上色停止于
+Passed	通过
+Passes:	通过次数：
+Paths: {paths}. Cut: {cut} mm. Travel: {travel} mm. About {minutes} min at {speed} mm/s.	路径：{paths}。切割：{cut} mm。空走：{travel} mm。以 {speed} mm/s 约需 {minutes} 分钟。
+Pen color	笔颜色
+Perspective Plane Options can only change the document where it was opened.	「透视网格选项」只能更改打开它的那个文档。
+Pick Color From	拾取颜色自
+Pick a graphic above to map it onto the object.	请在上方选择图稿，将其贴到对象上。
+Pick from Swatches	从色板中选取
+Picked files	已选文件
+Pie End Angle	饼图结束角度
+Pie Start Angle	饼图起始角度
+Pivot	轴心
+Place By:	放置方式：
+Place:	位置：
+Placement	置入
+Placement Options can only change the document where it was opened.	「置入选项」只能更改打开它的那个文档。
+Platform	平台
+Plug-ins loaded on retry: {loaded} of {count}	重试时加载的增效工具：{loaded}/{count}
+Plug-ins that didn't load: {count}	未加载的增效工具：{count}
+Prefix	前缀
+Preflight Options	预检选项
+Preflight could not complete	预检无法完成
+Preflight updates when the edit finishes.	编辑完成后预检会更新。
+Preparing the image…	正在准备图像…
+Preset	预设
+Preview is paused. Return to the document this dialog was opened for.	预览已暂停。请返回打开该对话框的文档。
+Printer's Marks Type:	印刷标记类型：
+Printers are ready. Selected printer: {printer}.	打印机已就绪。所选打印机：{printer}。
+Production Preflight	生产预检
+Profile	配置文件
+Program	程序
+Randomize Fill Colors	随机填充颜色
+Raster Settings	栅格设置
+Raster Settings…	栅格设置…
+Reading the file…	正在读取文件…
+Reading the installed fonts…	正在读取已安装字体…
+Rearrange Artboards can only change the document where it was opened.	「重新排列画板」只能更改打开它的那个文档。
+Recheck	重新检查
+Recolored without linking to swatches that are gone: {names}	已重新着色，但未链接到已消失的色板：{names}
+Reduction	减少
+Reference Point:	参考点：
+Refresh List	刷新列表
+Registration Marks	套准标记
+Release All Containers	释放所有容器
+Release In:	释放于：
+Relink can only change links in the document where it was opened.	「重新链接」只能更改打开它的那个文档中的链接。
+Remove Command	移除命令
+Remove Event	移除事件
+Remove Graphic	移除图稿
+Remove Unused Texts	移除未使用的文本
+Remove from Toolbar	从工具栏移除
+Remove {count} Assets	移除 {count} 个资源
+Removed SVG event {event}	已移除 SVG 事件 {event}
+Rename Button	重命名按钮
+Rename Button…	重命名按钮…
+Rendered	已渲染
+Reopen Apply SVG Filter after reverting the drawing	还原图形后请重新打开「应用 SVG 滤镜」
+Reopen Convert to Indexed Color after reverting the drawing	还原图形后请重新打开「转换为索引颜色」
+Reopen Create Object Mosaic after Undo, Redo or a canceled edit.	撤销、重做或取消编辑后，请重新打开「创建对象马赛克」。
+Reopen Document Setup after reverting the drawing.	还原图形后请重新打开「文档设置」。
+Reopen File Info after reverting the drawing	还原图形后请重新打开「文件信息」
+Reopen Placement Options after Undo, Redo or a canceled edit.	撤销、重做或取消编辑后，请重新打开「置入选项」。
+Reopen Raster Settings after Undo, Redo or a canceled edit.	撤销、重做或取消编辑后，请重新打开「栅格设置」。
+Reopen Rearrange Artboards after reverting the drawing	还原图形后请重新打开「重新排列画板」
+Reopen Symbolism Tools Options after reverting the drawing	还原图形后请重新打开「符号工具选项」
+Reopen the color adjustment after reverting the drawing	还原图形后请重新打开颜色调整
+Replace the selected 3D objects with the edges of their faces, as stroked paths.	用各面的边缘（描边路径）替换所选 3D 对象。
+Reset All Warning Dialogs	重置所有警告对话框
+Resolution (ppi):	分辨率（ppi）：
+Resolution inside resource art or placed documents is not checked.	资源图稿或置入文档内部的分辨率不会被检查。
+Retry All	全部重试
+Return to the document where this dialog opened.	请返回打开此对话框的文档。
+Return to the opening drawing, or reopen this dialog after File Revert.	请返回原图形，或在「文件 › 还原」后重新打开此对话框。
+Return to the original drawing to apply Blend Options.	请返回原图形以应用「混合选项」。
+Return to the original drawing to apply Vector Halftone	请返回原图形以应用「矢量半色调」
+Return to the original drawing to apply the effect	请返回原图形以应用该效果
+Return to the original drawing to apply the envelope	请返回原图形以应用封套
+Return to the original drawing to apply the transform	请返回原图形以应用变换
+Return to the original drawing to apply these effects	请返回原图形以应用这些效果
+Return to the original drawing to change its raster settings.	请返回原图形以更改其栅格设置。
+Return to the original drawing to change its symbol set density	请返回原图形以更改其符号集密度
+Return to the original drawing to continue	请返回原图形以继续
+Return to the original drawing to convert its images	请返回原图形以转换其图像
+Return to the original drawing to create the mosaic.	请返回原图形以创建马赛克。
+Return to the original drawing to create this swatch	请返回原图形以创建此色板
+Return to the original drawing to edit its SVG filters	请返回原图形以编辑其 SVG 滤镜
+Return to the original drawing to edit its brush	请返回原图形以编辑其画笔
+Return to the original drawing to edit this swatch	请返回原图形以编辑此色板
+Return to the original drawing to expand the artwork	请返回原图形以扩展图稿
+Return to the original drawing to export it	请返回原图形以导出
+Return to the original drawing to flatten its transparency	请返回原图形以拼合其透明度
+Return to the original drawing to make the brush	请返回原图形以制作画笔
+Return to the original drawing to place or edit the flare	请返回原图形以置入或编辑光晕
+Return to the original drawing to place the file	请返回原图形以置入文件
+Return to the original drawing to print it	请返回原图形以打印
+Return to the original drawing to replace its punctuation	请返回原图形以替换其标点
+Return to the original drawing to save its library	请返回原图形以保存其库
+Rotate 180°	旋转 180°
+Rotation relative to	旋转相对于
+Roughness	粗糙度
+Rounding	圆角
+Run on its own when the selection, a document or a layer changes	当选择、文档或图层更改时自动运行
+Sample	示例
+Sample Text:	示例文本：
+Saturation Jitter	饱和度抖动
+Save Color Group to Swatches	将颜色组保存到色板
+Save Gradient Preset…	保存渐变预设…
+Saved names can only be edited in the document this dialog was opened for.	已保存的名称只能在打开此对话框的文档中编辑。
+Scale (%):	缩放（%）：
+Scale mode	缩放模式
+Scale: Maximum	缩放：最大
+Scale: Mode	缩放：模式
+Scroll	滚动
+Search Commands	搜索命令
+Select Affected Objects	选择受影响的对象
+Select Art of Highlighted Rows	选择高亮行的图稿
+Select Artwork on Canvas	在画布上选择图稿
+Select a 3D object to map the graphic onto it.	请选择 3D 对象以将图稿贴到其上。
+Select an SVG filter	选择 SVG 滤镜
+Select an action to play	选择要播放的动作
+Select and Zoom	选择并缩放
+Select art of {row}	选择 {row} 的图稿
+Select the original artwork to export it, or reopen Text Export Options.	请选择原图稿以导出，或重新打开「文本导出选项」。
+Select the original blends before applying these options.	应用这些选项前，请先选择原混合对象。
+Select the original image to create the mosaic.	请选择原图像以创建马赛克。
+Selection widgets	选择控件
+Send	发送
+Send PDF directly (bypass driver)	直接发送 PDF（绕过驱动程序）
+Sending to a cutter is not available yet: export the cut file instead.	暂不支持直接发送到刻字机：请改为导出切割文件。
+Shape widgets	形状控件
+Show Affected Artwork	显示受影响的图稿
+Show Effect	显示效果
+Show Fill	显示填色
+Show Missing Links	显示缺失的链接
+Show Only This Plate	仅显示此印版
+Show Plate	显示印版
+Show Presets	显示预设
+Show Stroke	显示描边
+Show a panel of its own in Window › Plug-ins	在「窗口 › 增效工具」中显示独立面板
+Shuffle Numbers	打乱编号
+Side 1	第 1 边
+Side 2	第 2 边
+Side Length	边长
+Sides	边数
+Simulate prints overprints as Overprint Preview shows them; separations always keep them. A preset flattens transparency before printing (PostScript files always flatten it).	「模拟」按「叠印预览」显示的方式打印叠印；分色始终保留叠印。预设会在打印前拼合透明度（PostScript 文件始终拼合）。
+Smoothness:	平滑度：
+Snap Tolerance	吸附容差
+Snap Tolerance:	吸附容差：
+Snap When Smart Guides Are Off	关闭智能参考线时吸附
+Snap Where the Arc Continues a Path	在圆弧延续路径处吸附
+Some affected artwork could not be selected. Unlock it or its artboard, or leave isolation mode, then try again.	部分受影响的图稿无法选中。请解锁该图稿或其画板，或退出隔离模式，然后重试。
+Spacing (mm):	间距（mm）：
+Speed:	速度：
+Spelling and hyphenation	拼写检查和断字
+Split Into Grid can only change the document where it was opened.	「分割为网格」只能更改打开它的那个文档。
+Spot Ink Names	专色油墨名称
+Spread	扩展
+Star Properties:	星形属性：
+Start	起点
+Status Bar	状态栏
+Step and Repeat	步进和重复
+Step to This State	单步到此状态
+Step:	步进：
+Steps	步骤
+Styles	样式
+Subscript Position:	下标位置：
+Subscript Size:	下标大小：
+Superscript Position:	上标位置：
+Superscript Size:	上标大小：
+Swatch:	色板：
+Switch back to the document where you clicked to draw the shape	请切换回你点击绘制形状时所在的文档
+Symbol	符号
+Tangents:	切线：
+Target appearance: not targeted, additional appearance or transparency	目标外观：未定位，附加外观或透明度
+Target appearance: not targeted, basic appearance	目标外观：未定位，基本外观
+Target appearance: targeted, additional appearance or transparency	目标外观：已定位，附加外观或透明度
+Target appearance: targeted, basic appearance	目标外观：已定位，基本外观
+Target {row}	目标 {row}
+Targets:	目标：
+Tate-chu-yoko Settings can only change the document where it was opened.	「直排内横排设置」只能更改打开它的那个文档。
+Text Overflow	文本溢出
+Text past the frame will be left out	超出文本框的文本将被排除
+That history state is no longer available.	该历史状态已不可用。
+The Effect Gallery is closed	效果画廊已关闭
+The Print Tiling tool placed the pages (uncheck to place them with the placement again)	「打印拼贴」工具已放置页面（取消勾选可按置入选项重新放置）
+The Recolor Artwork rows changed while the Color Picker was open	颜色拾取器打开期间，「重新着色图稿」的行已更改
+The Split Into Grid dialog is closed.	「分割为网格」对话框已关闭。
+The active document changed while the Color Picker was open	颜色拾取器打开期间活动文档已更改
+The active document changed. Review the export selection and try again.	活动文档已更改。请检查导出选择后重试。
+The agent settings were changed while automation used this window, so they were put back: only the person at the keyboard can change them. Close Preferences and open it again to change them.	自动化使用此窗口期间代理设置被更改，因此已恢复：只有键盘前的用户才能更改它们。请关闭并重新打开「偏好设置」后再更改。
+The artboards being renamed could not be found.	找不到正在重命名的画板。
+The document has no artboards	该文档没有画板
+The document was reverted. Reopen Width Point Edit.	文档已还原。请重新打开「宽度点编辑」。
+The document was reverted. Reopen the dialog to edit saved names.	文档已还原。请重新打开对话框以编辑已保存的名称。
+The document was reverted. Reopen the dialog to rename artboards.	文档已还原。请重新打开对话框以重命名画板。
+The document was reverted. Reopen this dialog to continue.	文档已还原。请重新打开此对话框以继续。
+The document where you clicked to draw the shape has closed	你点击绘制形状时所在的文档已关闭
+The drawing dragged from was reverted.	拖拽来源图形已还原。
+The drawing was closed while its export options were open	导出选项打开期间图形已关闭
+The drawing was reverted while its export options were open	导出选项打开期间图形已还原
+The drawing was reverted while its file dialog was open	文件对话框打开期间图形已还原
+The last launch of VectorCraft stopped while these plug-ins were loading. Any one of them, or none, may be what stopped it.	上次启动 VectorCraft 时，这些增效工具正在加载而程序中止。其中任意一个（也可能都不是）可能导致了中止。
+The layer holds a clipping mask.	该图层包含剪切蒙版。
+The list of Language packs hasn't been fetched yet: Refresh List gets it.	尚未获取语言包列表：请使用「刷新列表」。
+The metadata template is larger than 8 MB.	元数据模板大于 8 MB。
+The objects were changed, deleted or locked. Reopen Raster Settings to continue.	对象已被更改、删除或锁定。请重新打开「栅格设置」以继续。
+The opening artboard was deleted. Reopen this dialog to continue.	打开时的画板已被删除。请重新打开此对话框以继续。
+The path dialog is closed.	路径对话框已关闭。
+The perspective plane is missing	缺少透视网格
+The preview leaves out part of this style	预览省略了此样式的部分内容
+The profile's file is a link or a folder, so new documents get the default settings	该配置文件是链接或文件夹，因此新文档将使用默认设置
+The script asks to print these jobs. Its changes to the documents are kept whether or not you print.	脚本请求打印这些作业。无论是否打印，其对文档的更改都会保留。
+The script reports an error.	脚本报告了一个错误。
+The selected artwork changed. Restore the selection to continue.	所选图稿已更改。请恢复选择以继续。
+The selected objects have different graphics.	所选对象的图稿不同。
+The selected text changed. Restore the selection to continue.	所选文本已更改。请恢复选择以继续。
+The selection changed. Run Export Selection again.	选择已更改。请重新运行「导出所选内容」。
+The selection has no key object.	所选内容没有关键对象。
+The shape click document is missing	缺少绘制形状时所在的文档
+The shape click position is missing	缺少绘制形状时的点击位置
+The slice selection changed while the dialog was open.	对话框打开期间切片选择已更改。
+The stop was changed by another edit. No stop is selected.	色标被另一项编辑更改，未选中任何色标。
+The swatch could not be kept because another swatch has its name and color.	无法保留该色板，因为另一色板使用了相同的名称和颜色。
+The {language} Language pack is installed.	{language} 语言包已安装。
+The {language} Language pack is removed.	{language} 语言包已移除。
+Theme colors	主题颜色
+There is no Language pack for {language} yet.	暂时没有 {language} 的语言包。
+There is no current fill.	当前没有填色。
+There is no window to show New Document in.	没有可显示「新建文档」的窗口。
+There is no window to show Proof Setup in.	没有可显示「校样设置」的窗口。
+There is no window to show the dialog in	没有可显示该对话框的窗口
+These changes belong to the document this dialog was opened for.	这些更改属于打开此对话框的文档。
+These checks do not certify an exported file.	这些检查不能为导出文件提供认证。
+These machine settings have not been checked on the machine itself.	这些机器设置尚未在本机上核对。
+This adjustment can only apply to the document where it was opened.	此调整只能应用于打开它的那个文档。
+This artboard was removed.	此画板已被删除。
+This dialog was opened in a different document.	此对话框是在另一个文档中打开的。
+This graph design belongs to the document that opened the dialog.	此图表设计属于打开对话框的文档。
+This graphic style belongs to the document that opened the dialog.	此图形样式属于打开对话框的文档。
+This symbol belongs to the document that opened the dialog.	此符号属于打开对话框的文档。
+Tick Width or Height.	请勾选宽度或高度。
+Tick a target or a line of text.	请勾选一个目标或一行文本。
+Tick at least one kind of container.	请至少勾选一种容器。
+Tiles	拼贴
+Tip	笔尖
+To link a script here, enter its URL.	要在此链接脚本，请输入其 URL。
+Tones	色调
+Toolpaths on the media	介质上的刀具路径
+Top Left Corner	左上角
+Top Right Corner	右上角
+Total Width	总宽度
+Tracing Settings	描摹设置
+Tracing the colors…	正在描摹颜色…
+Trailing Zeros	结尾零
+Transparency Dither Amount:	透明度抖动数量：
+Transparency Dither:	透明度抖动：
+Trim Mark Weight:	裁切标记粗细：
+Trim Marks	裁切标记
+Turn Off	关闭
+Turn On	开启
+Type Size:	文字大小：
+Type a sample text.	请输入示例文本。
+Type is written as glyph outlines, which need no fonts.	文字以字符轮廓写入，无需字体。
+Type to find a command	输入以查找命令
+Unit	单位
+Units & Scale	单位和比例
+Update check is not supported in the web browser.	网页浏览器不支持更新检查。
+Use at most 255 characters for the layer name.	图层名称最多 255 个字符。
+Value	值
+Values	值
+Variations	变化
+Variations:	变化：
+VectorCraft Nightly's updates come from ArtCraft Launcher.	VectorCraft Nightly 的更新由 ArtCraft Launcher 提供。
+VectorCraft Updates	VectorCraft 更新
+Vertical Gap	垂直间隙
+Warichu Settings can only change the document where it was opened.	「割注设置」只能更改打开它的那个文档。
+Width: Maximum	宽度：最大
+Width: Mode	宽度：模式
+Word Gap	单词间隙
+Word Spacing	单词间距
+Write each artboard, or the bounds of all art when off	写入每个画板；关闭时写入所有图稿的边界
+Writes the print-ready PDF to the printer's TCP/IP RAW port, for PCL-only drivers that change the custom page size.	将可打印的 PDF 写入打印机的 TCP/IP RAW 端口，适用于会更改自定义页面尺寸的仅 PCL 驱动。
+X (mm):	X（mm）：
+XMP metadata templates	XMP 元数据模板
+Y (mm):	Y（mm）：
+Y places the cut down from the media's top edge. HP-GL writes Y up from the media's bottom edge when Media Length is set, else from the cut's bottom edge, so without Media Length Y does not move the cut in the file.	Y 表示从介质上边缘向下的切割位置。设置「介质长度」时，HP-GL 从介质下边缘向上写入 Y，否则从切割下边缘写入；因此未设置介质长度时，Y 不会在文件中移动切割位置。
+Zeros	零
+Zoom Presets	缩放预设
+lpi	lpi
+no window	没有窗口
+not an application	不是应用程序
+spelling dictionary hyphenation language download install remove	拼写 词典 断字 语言 下载 安装 移除
+{count} more	另外 {count} 项
+{file}: {error}	{file}：{error}
+{language} spelling and hyphenation need a Language pack.	{language} 的拼写检查和断字需要语言包。
+{n} more paths follow.	后面还有 {n} 条路径。
+{row} swatch	{row} 色板
+… {n} more lines	…另外 {n} 行
+Best of VectorCraft	VectorCraft 入门
+Draw and build	绘制与构建
+Apply color	上色
+Set type	输入文字
+Draw and color a shape	绘制并为形状上色
+Combine shapes into one	将多个形状合并为一个
+Add a headline	添加标题文字
+Draw paths with the Pen	用钢笔绘制路径
+Draw smooth curves	绘制平滑曲线
+Sketch with the Pencil	用铅笔绘制草图
+Fill and stroke	填色与描边
+Add a gradient	添加渐变
+Copy colors from other art	从其他图稿复制颜色
+Flow text into a shape	让文字填入形状
+Type along a path	沿路径排列文字
+Turn type into shapes	将文字转换为形状
+Choose the [Rectangle tool] in the toolbar.	在工具栏中选择「矩形工具」。
+Drag on the artboard to draw a rectangle.	在画板上拖动以绘制矩形。
+With the rectangle still selected, click a color in the Swatches panel to fill it.	保持矩形选中，在「色板」面板中单击一种颜色来填充它。
+Click the Stroke box under the tools, then click another swatch to color the outline.	单击工具下方的描边框，再单击另一个色板给轮廓上色。
+Choose the [Ellipse tool] and draw two circles that overlap.	选择「椭圆工具」，绘制两个相互重叠的圆。
+Choose the [Selection tool] and drag across both circles to select them.	选择「选择工具」，拖动框选这两个圆。
+Choose the [Shape Builder tool] and drag across the parts you want to merge.	选择「形状生成器工具」，在要合并的部分上拖动。
+Choose the [Type tool] and click on the artboard.	选择「文字工具」，在画板上单击。
+Type a few words, then press Escape to finish.	输入几个字，然后按 Esc 结束。
+Pick a font and a size in the Character panel.	在「字符」面板中选择字体和字号。
+Choose the [Pen tool].	选择「钢笔工具」。
+Click to place corner points, or drag to pull out a curve.	单击放置角点，或拖动拉出曲线。
+Click the first point again to close the shape, or press Enter to leave it open.	再次单击第一个点可闭合形状，或按 Enter 保持开放。
+Choose the [Curvature tool].	选择「曲率工具」。
+Click to place points: the path bends smoothly through each one.	单击放置点：路径会平顺地穿过每个点。
+Choose the [Direct Selection tool] and drag a point to reshape the curve.	选择「直接选择工具」，拖动某个点来重塑曲线。
+Choose the [Pencil tool].	选择「铅笔工具」。
+Drag to draw a freehand line.	拖动以绘制手绘线条。
+Choose the [Smooth tool] and drag along the line to even it out.	选择「平滑工具」，沿线条拖动使其更平顺。
+Select an object with the [Selection tool].	用「选择工具」选中一个对象。
+Click the Fill box under the tools, then pick a color in the Color panel.	单击工具下方的填色框，然后在「颜色」面板中选取颜色。
+Click the double arrow beside the boxes to swap the fill and the stroke.	单击两个框旁的双箭头可互换填色和描边。
+Choose the [Gradient tool] and click the object to give it a gradient.	选择「渐变工具」，单击对象为其添加渐变。
+Drag across the object to set the gradient's direction and length.	在对象上拖动，以设置渐变的方向和长度。
+Select the object to color with the [Selection tool].	用「选择工具」选中要上色的对象。
+Choose the [Eyedropper tool] and click the art whose colors you want.	选择「吸管工具」，单击你想取色的图稿。
+Draw a rectangle for the text to fill with the [Rectangle tool].	用「矩形工具」绘制一个供文本填充的矩形。
+Choose the [Area Type tool] and click the rectangle's edge.	选择「区域文字工具」，单击矩形的边缘。
+Type or paste your text: it wraps inside the shape.	输入或粘贴文本：它会在形状内自动换行。
+Draw a curved path with the [Pen tool].	用「钢笔工具」绘制一条曲线路径。
+Choose the [Type on a Path tool] and click the path.	选择「路径文字工具」，单击该路径。
+Type your text: it follows the path.	输入文本：它会沿路径排列。
+Select a text object with the [Selection tool].	用「选择工具」选中一个文本对象。
+Choose Type › Create Outlines to turn its letters into paths.	选择「文字 › 创建轮廓」，把文字转换为路径。
+New Document	新建文档
+Blank Document Presets ({n})	空白文档预设（{n}）
+Your Recent Items ({n})	最近使用的项目（{n}）
+Saved Presets	已保存的预设

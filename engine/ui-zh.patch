@@ -1,0 +1,99 @@
+--- a/crates/ui-egui/src/canvas/home.rs
++++ b/crates/ui-egui/src/canvas/home.rs
+@@ -125,10 +125,10 @@
+             for skill in SKILLS {
+                 let card = Stack::new().surface(SurfaceKind::Raised).pad(Pad::Regular).gap(Gap::Stack).fill_width();
+                 let _ = card.show(ui, |ui, _| {
+-                    let _ = Text::new(skill.title).role(TypeRole::BodyStrong).show(ui);
++                    let _ = Text::new(tl!(skill.title).to_string()).role(TypeRole::BodyStrong).show(ui);
+                     let _ = Stack::new().gap(Gap::PageLink).show(ui, |ui, _| {
+                         for t in skill.tutorials {
+-                            if clicked(&Link::new(t.title).id_salt(t.id).show(ui)) {
++                            if clicked(&Link::new(tl!(t.title).to_string()).id_salt(t.id).show(ui)) {
+                                 tutorial = Some(t.id);
+                             }
+                         }
+--- a/crates/ui-egui/src/panels/learn.rs
++++ b/crates/ui-egui/src/panels/learn.rs
+@@ -166,7 +166,7 @@
+         let Some((skill, ring)) = rings.iter().find(|(s, _)| s.id == *key) else { return row };
+         let count = format!("{}/{}", ring.done, ring.total);
+         let named = format!("{} {count}", tl!("Finished"));
+-        opens(ListRow::new(skill.title).icon(IconSpec::glyph(ring)).trailing_named(count, named))
++        opens(ListRow::new(tl!(skill.title).to_string()).icon(IconSpec::glyph(ring)).trailing_named(count, named))
+     });
+     let pick = picked(out.events);
+     let reset = !app.ui.learn_progress.is_empty() && clicked(&Button::new(tl!("Reset progress")).show(ui));
+@@ -179,17 +179,17 @@
+ 
+ /// A skill's title and its tutorials, each finished one with a check mark.
+ fn tutorial_list(app: &mut VectorcraftApp, ui: &mut Ui, skill: &'static catalog::Skill) {
+-    Text::new(skill.title).role(TypeRole::BodyStrong).show(ui);
++    Text::new(tl!(skill.title).to_string()).role(TypeRole::BodyStrong).show(ui);
+     let progress = &app.ui.learn_progress;
+     let keys: Vec<&'static str> = skill.tutorials.iter().map(|t| t.id).collect();
+     let checks: Vec<(&'static catalog::Tutorial, TutorialCheck)> =
+         skill.tutorials.iter().map(|t| (t, TutorialCheck(progress.is_finished(t.id)))).collect();
+     let source = keyed(&keys, |key: &&'static str| *key);
+-    let out = List::new(skill.title).select(SelectMode::Single).show_items(ui, &source, &mut |key, _| {
++    let out = List::new(tl!(skill.title).to_string()).select(SelectMode::Single).show_items(ui, &source, &mut |key, _| {
+         let row = ListRow::new(*key);
+         let Some((tutorial, check)) = checks.iter().find(|(t, _)| t.id == *key) else { return row };
+-        let row = ListRow::new(tutorial.title).icon(IconSpec::glyph(check));
+-        opens(if check.0 { row.accessible_name(format!("{}, {}", tutorial.title, tl!("Finished"))) } else { row })
++        let row = ListRow::new(tl!(tutorial.title).to_string()).icon(IconSpec::glyph(check));
++        opens(if check.0 { row.accessible_name(format!("{}, {}", tl!(tutorial.title), tl!("Finished"))) } else { row })
+     });
+     if let Some(id) = picked(out.events) {
+         run(app, "learn.show", json!({ "tutorial": id }));
+@@ -201,7 +201,7 @@
+ /// (`learn.markStep`). The tool's name in a step is a link that shows where the tool is
+ /// (`learn.locateTool`).
+ fn steps(app: &mut VectorcraftApp, ui: &mut Ui, tutorial: &'static catalog::Tutorial) {
+-    Text::new(tutorial.title).role(TypeRole::BodyStrong).show(ui);
++    Text::new(tl!(tutorial.title).to_string()).role(TypeRole::BodyStrong).show(ui);
+     let markable = app.ui.learn_practice.opened.contains(&tutorial.id) && !app.ui.learn_progress.is_finished(tutorial.id);
+     let mut locate = None;
+     let mut marked = None;
+@@ -241,6 +241,11 @@
+ pub(crate) fn step_text(ui: &mut Ui, step: &catalog::Step) -> bool {
+     // The catalog is English data upstream («the panel shows it as written in every interface
+     // language»); a translated step reads as one sentence, without the tool's name as a link.
++    let translated = tl!(step.text);
++    if translated != step.text {
++        Text::new(translated.replace(['[', ']'], "")).show(ui);
++        return false;
++    }
+     match (step.tool, step.tool_name()) {
+         // PLAN: assumed `Link::in_sentence(before, after)` (dp.R2, document-panels-w4).
+         (Some(_), Some((before, name, after))) => {
+@@ -277,7 +282,7 @@
+                     if clicked(&Button::new(tl!("Next Up")).show(ui)) {
+                         pick = Some(("learn.next", params.clone()));
+                     }
+-                    Text::new(next.title).show(ui);
++                    Text::new(tl!(next.title).to_string()).show(ui);
+                 });
+             }
+             None => {
+--- a/crates/ui-egui/src/panels/discover.rs
++++ b/crates/ui-egui/src/panels/discover.rs
+@@ -170,14 +170,14 @@
+     let mut hits = Vec::new();
+     for skill in super::learn::catalog::SKILLS {
+         for tutorial in skill.tutorials {
+-            let entry = HelpEntry::new(CommandRef::with_params("learn.show", json!({"tutorial": tutorial.id})), tutorial.title)
+-                .with_path([skill.title])
++            let entry = HelpEntry::new(CommandRef::with_params("learn.show", json!({"tutorial": tutorial.id})), tl!(tutorial.title).to_string())
++                .with_path([tl!(skill.title).to_string()])
+                 .with_words(tutorial.id);
+             let hit = Hit {
+                 kind: "tutorial",
+                 id: tutorial.id.into(),
+-                label: tutorial.title.into(),
+-                path: vec![skill.title.into()],
++                label: tl!(tutorial.title).to_string().into(),
++                path: vec![tl!(skill.title).to_string().into()],
+                 shortcut: String::new(),
+                 english_label: tutorial.title.into(),
+                 english_path: vec![skill.title.into()],

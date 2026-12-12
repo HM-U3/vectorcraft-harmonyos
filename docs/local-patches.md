@@ -166,6 +166,24 @@ python tools/check-local-patches.py
 
 ---
 
+## 3.6 中文翻译补全（上架前必做）
+
+上游 0.25 的 `crates/ui-egui/src/i18n/zh-hans.tsv` 只覆盖了菜单和一部分面板。界面里**真正会出现**
+的 577 条 `tl!(...)` 字面量在中文目录里没有条目 —— 缺条目不报错，那句话就继续显示英文。
+
+| | 改法 | 校验 |
+|---|---|---|
+| P18 | 译文放 `engine/zh-extra.tsv`（`源串<TAB>译文`），`tools/apply-zh-extra.py` 在每次编译前补进上游 `zh-hans.tsv`；幂等，重复运行不加重复行 | `python tools/check-local-patches.py` 的 P18/P18b |
+| P19 | 学习卡片/教程是上游写死的「英文数据」（`catalog.rs` 注释明说每个语言都原样显示），宿主侧 `canvas/home.rs`、`panels/learn.rs`、`panels/discover.rs` 的标题与步骤补 `tl!`，见 `engine/ui-zh.patch` | 同上 P19 + 真机看首屏「学习」区 |
+
+**还没覆盖的**：craft 框架自带的 3779 条 `words!` 词条里有 2965 条任何语言都没有译文（上游只有英文默认值），
+例如新建文档的 `Blank Document Presets ({n})`、偏好设置里的整页文案。要翻得按 `craft-libs` 的
+`words!` 清单批量补，属于独立工程；已补的少数几条（`New Document`、`Blank Document Presets ({n})`、
+`Your Recent Items ({n})`、`Saved Presets`）同样走 `engine/zh-extra.tsv`。
+
+**单位名不要翻**：`Unit::label()` 同时用于 `Unit::named()` 反解析（持久化 JSON 里存的就是英文名），
+翻译会破坏读档，所以单位下拉保留 Points/Pixels/Millimeters 这类名称。
+
 ## 4. 工程配置（不在代码 diff 里，但同样会被"重来一遍"弄丢）
 
 | # | 项 | 锚点 | 丢了会怎样 |

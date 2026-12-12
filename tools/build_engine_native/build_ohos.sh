@@ -119,6 +119,13 @@ if [[ "$STRIP_ONLY" == "0" ]]; then
     echo "警告：找不到 $HOST，将沿用源码树里现有的 apps/vectorcraft-ohos" >&2
   fi
 
+  # 中文词条：上游 zh-hans.tsv 缺一大截（界面上会继续显示英文），engine/zh-extra.tsv 里的译文
+  # 在每次编译前补进去；幂等，已存在的键不会重复写。
+  ZH_TOOL="$(cd "$(dirname "$0")/../.." && pwd)/tools/apply-zh-extra.py"
+  if [[ -f "$ZH_TOOL" ]]; then
+    python "$ZH_TOOL" "$SRC"
+  fi
+
   if ! rustup target list --installed | grep -qx "$TARGET"; then
     echo "==> 安装 Rust 目标 $TARGET"
     rustup target add "$TARGET"
