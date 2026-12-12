@@ -106,7 +106,13 @@ HOST_025 = [
     # 语言（i18n::set_current）在 tick 里，官方宿主每帧都调；漏了就是整屏英文 + 标题豆腐块。
     ("P16", "每帧调 app.tick（语言/后台任务都在里面）", HOST, [
         "app.tick(&ctx);",
-        "vectorcraft_ui_egui::configure_ui_fonts(&ctx, app.ui_language(), None)",
+        "if app.ui_language() != lang {",
+    ], []),
+    # craft 的 CJK 候选只认桌面路径，鸿蒙 /system/fonts 不在其中；宿主自己把中文面挂进字体栈。
+    ("P17", "界面字体栈补系统中文面（否则切中文整屏方框）", HOST, [
+        "fn ui_fonts_for(ctx: &Context, lang:",
+        "app_face(\"ohos-cjk\"",
+        "/system/fonts/HarmonyOS_Sans_SC.ttf",
     ], []),
 ]
 

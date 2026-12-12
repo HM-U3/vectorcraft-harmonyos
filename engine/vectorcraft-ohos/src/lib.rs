@@ -376,6 +376,49 @@ fn ohos_system_fonts() -> Vec<String> {
     out
 }
 
+/// 界面的中文字面：鸿蒙把系统字体全放在 `/system/fonts`，而 craft 0.25 的按需补字形
+/// （`SystemCandidates`）只认 Linux/Windows/macOS 的**硬编码**路径表，`/system/fonts` 一条都不在
+/// 里面 —— 于是语言切到中文后整屏变成豆腐块（拉丁字母正常，因为那来自 craft 自带面）。
+///
+/// 这里直接把系统的中文面读进来当 App 面挂到 proportional / semibold 上。20 MB 只读一次并缓存，
+/// 各面共享同一份 `Arc` 字节，不会重复占内存。
+fn ohos_cjk_face() -> Option<egui::FontData> {
+    static FACE: std::sync::OnceLock<Option<Vec<u8>>> = std::sync::OnceLock::new();
+    let bytes = FACE.get_or_init(|| {
+        // 按「简体优先」挑：SC → Harboll/系统默认 → TC（繁体面同样覆盖常用简体字）。
+        const CANDIDATES: [&str; 3] = [
+            "/system/fonts/HarmonyOS_Sans_SC.ttf",
+            "/system/fonts/HarmonyOS_Sans.ttf",
+            "/system/fonts/HarmonyOS_Sans_TC.ttf",
+        ];
+        for path in CANDIDATES {
+            match std::fs::read(path) {
+                Ok(bytes) => {
+                    logi!("[vectorcraft-ohos] ui CJK face {path} ({} bytes)", bytes.len());
+                    return Some(bytes);
+                }
+                Err(err) => logi!("[vectorcraft-ohos] ui CJK face {path}: {err}"),
+            }
+        }
+        loge!("[vectorcraft-ohos] 没找到系统中文面，界面中文会显示成方框");
+        None
+    });
+    bytes.clone().map(egui::FontData::from_owned)
+}
+
+/// 界面字体栈：官方 `configure_ui_fonts`（自带 craft 面 + 按需补字形）之上再补一个中文面。
+///
+/// 必须每帧检查语言是否变了 —— craft 的 `follow_language` 在语言切换时会用
+/// `SystemCandidates` 重建一套（把我们补的面丢掉），所以这里也照它的样子重建一遍。
+fn ui_fonts_for(ctx: &Context, lang: vectorcraft_ui_egui::i18n::Lang) -> craft::ui::fonts::UiFonts<'static> {
+    use craft::ui::fonts::{FontRef, SEMIBOLD};
+    let fonts = vectorcraft_ui_egui::configure_ui_fonts(ctx, lang, None);
+    match ohos_cjk_face() {
+        Some(data) => fonts.app_face("ohos-cjk", data, &[FontRef::proportional(), FontRef::named(SEMIBOLD)]),
+        None => fonts,
+    }
+}
+
 /// 把一个按下/移动/抬起翻成 egui 的指针事件。触摸固定走主键，鼠标带上真实按键
 /// （右键要能弹出引擎自己的上下文菜单）。
 ///
@@ -499,17 +542,16 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     // 用 `with_files` 只换掉文件服务、保留它自己建好的 i18n/settings/jobs —— 不用给上游打补丁。
     app.host = Arc::new(app.host.with_files(files().clone()));
     // 0.25 起 craft 的运行时必须由宿主**自己装一次**（eframe 宿主在 `app::run` 里装），
-    // 而且必须在 App 建好之后装：字体栈要按 `app.ui_language()` 选（CJK 行靠它决定），
-    // 用官方 `configure_ui_fonts` 才能带上 craft 自带字体与「按需从系统字体补字形」的加载器；
-    // 直接 `UiFonts::new(&I18nScripts)` 缺这两样，中文标题会变成豆腐块。
+    // 而且必须在 App 建好之后装：字体栈要按 `app.ui_language()` 选（CJK 行靠它决定）。
     //
     // 不装的话：`frame_input` 返回的语言/host 没人接收、指针事件也进不了 craft 的输入插件，
     // 菜单、按钮、面板一律点不动 —— 界面看着完全正常却全是死的。
     // 鸿蒙没有 winit 那套窗口系统，用 `NoWindows`（指针位置/显示器信息一律“不知道”）。
-    let fonts = vectorcraft_ui_egui::configure_ui_fonts(&ctx, app.ui_language(), None);
+    let mut lang = app.ui_language();
+    let fonts = ui_fonts_for(&ctx, lang);
     let spec = craft::ui::InstallSpec::new(craft::host::target::ShellInfo::default(), Arc::new(craft::window::system::NoWindows));
     match craft::ui::shell::embed::install(&ctx, spec, &fonts) {
-        Ok(_stack) => logi!("[vectorcraft-ohos] craft runtime installed (ui language {:?})", app.ui_language()),
+        Ok(_stack) => logi!("[vectorcraft-ohos] craft runtime installed (ui language {lang:?})"),
         Err(err) => {
             loge!("[vectorcraft-ohos] runtime install failed: {err}");
             return;
@@ -595,6 +637,13 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
         // （`i18n::set_current`）、还有后台保存/导出、插件事件、恢复、字体与剪贴板轮询、
         // 偏好持久化。漏掉它 → 整屏英文、标题豆腐块、后台任务永不推进。
         app.tick(&ctx);
+        // craft 的 `follow_language` 在语言切换时会用系统候选重建字体栈（把宿主补的中文面丢掉），
+        // 所以切语言后这里再装一次。
+        if app.ui_language() != lang {
+            lang = app.ui_language();
+            logi!("[vectorcraft-ohos] ui language -> {lang:?}");
+            ui_fonts_for(&ctx, lang).install(&ctx);
+        }
 
         let output = ctx.run_ui(raw_input, |ui| {
             app.ui(ui);
