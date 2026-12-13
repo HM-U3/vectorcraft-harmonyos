@@ -84,6 +84,10 @@ struct Index {
   private lastTouchMs: number = 0;
   /** 上次兜底收键盘的时间，避免每帧都发 IPC。 */
   private lastHideMs: number = 0;
+  /** 本段触摸的起点与「是否已滑成拖拽」：真手指点一下也会带几像素 Move，不能见 Move 就判拖拽。 */
+  private touchDownX: number = 0;
+  private touchDownY: number = 0;
+  private touchMoved: boolean = false;
   /** 修饰键按下状态（getModifierKeyState 在部分场景返回 undefined，自己跟踪更可靠）。 */
   private ctrlDown: boolean = false;
   private shiftDown: boolean = false;
@@ -901,13 +905,29 @@ struct Index {
           if (!this.started) {
             return;
           }
-          // 只有「按下」算点击。手指一动就是画布手势（拖拽绘制/框选/平移），
-          // 画图时焦点可能落到右侧数值框上，那不该把软键盘顶上来。
-          this.lastTouchMs = event.type === TouchType.Move ? 0 : Date.now();
           const t: TouchObject | undefined =
             event.touches.length > 0 ? event.touches[0] : event.changedTouches[0];
           if (!t) {
             return;
+          }
+          // 「点击」还是「拖拽」按位移判：真手指点一下就抬起也会带 1~3 像素 Move，
+          // 见到 Move 就判拖拽的话，文字工具点画板永远呼不出键盘。
+          if (event.type === TouchType.Down) {
+            this.touchDownX = t.x;
+            this.touchDownY = t.y;
+            this.touchMoved = false;
+            this.lastTouchMs = Date.now();
+          } else if (event.type === TouchType.Move && !this.touchMoved) {
+            const dx: number = t.x - this.touchDownX;
+            const dy: number = t.y - this.touchDownY;
+            // 12vp（≈26 设备像素）以内仍算一次点击，超过才是画布手势。
+            if (dx * dx + dy * dy > 26 * 26) {
+              this.touchMoved = true;
+              this.lastTouchMs = 0;
+            }
+          } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+            // 没滑动的抬起，就是一次点击。
+            this.lastTouchMs = this.touchMoved ? 0 : Date.now();
           }
           let phase: number = 1;
           if (event.type === TouchType.Down) {
