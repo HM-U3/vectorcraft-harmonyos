@@ -130,6 +130,13 @@ HOST_025 = [
     ("P19", "学习内容与帮助搜索的标题走译文", "engine/ui-zh.patch", [
         "tl!(skill.title)",
         "tl!(tutorial.title)",
+        "tl!(s.name.as_str())",
+    ], []),
+    # 新建文字对象时插进文档的示例段落也要按界面语言给中文，否则首次用文字工具就是整段英文。
+    ("P20", "占位文本按语言选中英文/中文（引擎侧）", "engine/placeholder-zh.patch", [
+        "PLACEHOLDER_ZH",
+        "fill_with_placeholder(t: &mut TextObject, language: &str)",
+        "is_chinese(language)",
     ], []),
 ]
 

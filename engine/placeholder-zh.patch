@@ -1,0 +1,111 @@
+--- a/crates/engine/src/cmd/typemenu.rs
++++ b/crates/engine/src/cmd/typemenu.rs
+@@ -1478,8 +1478,24 @@
+ design is settled. Every line is only a stand-in that shows size, rhythm and colour. Headlines, captions and body text all \
+ start as rough drafts like this one. Keep going until the frame is full and the page feels balanced.";
+ 
++/// The same placeholder in Simplified Chinese. Chinese has no spaces between words, so it is
++/// filled by characters rather than by words (see [`fill_with_placeholder`]).
++pub(crate) const PLACEHOLDER_ZH: &str = "示例文字：版面还没定下来时先用它占位。定稿之后，请把这些字换成真正的内容。\
++每一行都只是替身，用来看字号、行距和颜色。标题、图注和正文，都从这样一份草稿开始。一直写下去，\
++直到版面填满、整页读起来舒服为止。";
++
++/// True for the Chinese interface languages (`zh`, `zh-hans`, `zh-hant`, …).
++fn is_chinese(language: &str) -> bool {
++    language
++        .split(['-', '_'])
++        .next()
++        .is_some_and(|primary| primary.eq_ignore_ascii_case("zh"))
++}
++
+ fn fill_placeholder(s: &mut Session, p: &Value) -> Result<Value> {
+     let ids = texts(s, p, "type.fillPlaceholder")?;
++    // The interface language picks the placeholder's language; read it before `s` is borrowed.
++    let language = s.ui_language.clone().unwrap_or_else(|| s.prefs.interface_language.clone());
+     // When filling leaves every object as it was, the document and its undo history stay as they
+     // are.
+     super::overprint::edit_counted(s, "Fill with Placeholder Text", |d| {
+@@ -1487,7 +1503,7 @@
+         for id in &ids {
+             if let Some(NodeKind::Text(t)) = d.node_mut(*id).map(|n| &mut n.kind) {
+                 let before = t.clone();
+-                fill_with_placeholder(t);
++                fill_with_placeholder(t, &language);
+                 changed += usize::from(*t != before);
+             }
+         }
+@@ -1499,28 +1515,40 @@
+ /// Replace `t`'s text with placeholder text in its first style: area type is filled to its frame,
+ /// other type gets a sentence (Type › Fill with Placeholder Text, and new type with Preferences ›
+ /// Type › Fill New Type Objects With Placeholder Text).
+-pub(crate) fn fill_with_placeholder(t: &mut TextObject) {
++pub(crate) fn fill_with_placeholder(t: &mut TextObject, language: &str) {
++    let zh = is_chinese(language);
+     let style = t.first_style();
+     let text = match &t.kind {
+         TextKind::Area { frame } => {
+             let b = frame.bounds().unwrap_or_default();
+-            let chars_per_line = (b.width() / (style.size * 0.5)).max(1.0);
++            // A Chinese ideograph is about one em wide; a Latin word averages about half of one.
++            let chars_per_line = (b.width() / (style.size * if zh { 1.0 } else { 0.5 })).max(1.0);
+             // The first paragraph's Auto Leading sets the leading of Auto type (a leading of 0
+             // counts as a tenth of a point a line).
+             let lines = (b.height() / t.para_at(0).effective_leading(&style).max(0.1)).max(1.0);
+             let want = (chars_per_line * lines) as usize;
+             let mut out = String::new();
+-            for (i, w) in PLACEHOLDER.split(' ').cycle().enumerate() {
+-                if out.len() >= want || i >= 10_000 {
+-                    break;
+-                }
+-                if !out.is_empty() {
+-                    out.push(' ');
+-                }
+-                out.push_str(w);
++            if zh {
++                for (i, c) in PLACEHOLDER_ZH.chars().cycle().enumerate() {
++                    if out.chars().count() >= want || i >= 100_000 {
++                        break;
++                    }
++                    out.push(c);
++                }
++            } else {
++                for (i, w) in PLACEHOLDER.split(' ').cycle().enumerate() {
++                    if out.len() >= want || i >= 10_000 {
++                        break;
++                    }
++                    if !out.is_empty() {
++                        out.push(' ');
++                    }
++                    out.push_str(w);
++                }
+             }
+             out
+         }
++        _ if zh => PLACEHOLDER_ZH.split('。').next().unwrap_or(PLACEHOLDER_ZH).to_string() + "。",
+         _ => PLACEHOLDER.split(". ").next().unwrap_or(PLACEHOLDER).to_string() + ".",
+     };
+     t.runs = vec![TextRun { text, style, inline: None }];
+--- a/crates/engine/src/cmd/create.rs
++++ b/crates/engine/src/cmd/create.rs
+@@ -1057,7 +1057,8 @@
+     }
+     t.system_layout = s.doc()?.doc.setup.system_layout;
+     if bool_or(p, "placeholder", false) {
+-        super::typemenu::fill_with_placeholder(&mut t);
++        let language = s.ui_language.clone().unwrap_or_else(|| s.prefs.interface_language.clone());
++        super::typemenu::fill_with_placeholder(&mut t, &language);
+     } else {
+         // Lays the text out (and sizes an Auto Size frame).
+         super::typecmd::refresh_bounds(&mut t);
+--- a/crates/engine/src/cmd/textedit.rs
++++ b/crates/engine/src/cmd/textedit.rs
+@@ -1867,7 +1867,8 @@
+     }
+     t.system_layout = s.doc()?.doc.setup.system_layout;
+     if bool_or(p, "placeholder", false) {
+-        super::typemenu::fill_with_placeholder(&mut t);
++        let language = s.ui_language.clone().unwrap_or_else(|| s.prefs.interface_language.clone());
++        super::typemenu::fill_with_placeholder(&mut t, &language);
+     } else {
+         refresh_bounds(&mut t);
+     }

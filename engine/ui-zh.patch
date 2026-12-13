@@ -65,10 +65,12 @@
      let markable = app.ui.learn_practice.opened.contains(&tutorial.id) && !app.ui.learn_progress.is_finished(tutorial.id);
      let mut locate = None;
      let mut marked = None;
-@@ -241,6 +241,11 @@
+@@ -239,6 +239,13 @@
+ /// activated, by a click or by Enter or Space with the keyboard focus on it. The Learn panel and
+ /// Discover show steps with it.
  pub(crate) fn step_text(ui: &mut Ui, step: &catalog::Step) -> bool {
-     // The catalog is English data upstream («the panel shows it as written in every interface
-     // language»); a translated step reads as one sentence, without the tool's name as a link.
++    // The catalog is English data upstream («the panel shows it as written in every interface
++    // language»); a translated step reads as one sentence, without the tool's name as a link.
 +    let translated = tl!(step.text);
 +    if translated != step.text {
 +        Text::new(translated.replace(['[', ']'], "")).show(ui);
@@ -77,7 +79,7 @@
      match (step.tool, step.tool_name()) {
          // PLAN: assumed `Link::in_sentence(before, after)` (dp.R2, document-panels-w4).
          (Some(_), Some((before, name, after))) => {
-@@ -277,7 +282,7 @@
+@@ -275,7 +282,7 @@
                      if clicked(&Button::new(tl!("Next Up")).show(ui)) {
                          pick = Some(("learn.next", params.clone()));
                      }
