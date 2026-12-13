@@ -565,6 +565,8 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
     let mut skipped: u64 = 0;
     // 上一帧有手指抬起，下一帧要给 egui 补一个 `PointerGone`（见事件循环里的说明）。
     let mut pending_gone = false;
+    // 最后一次「按下」的位置（跨帧保留）：判断软键盘该不该弹，见下面 WANTS_TEXT 的赋值。
+    let mut last_press: Option<Pos2> = None;
 
     'render: loop {
         loop {
@@ -598,9 +600,17 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
                 InputEvent::Touch { kind, pos } => {
                     // 抬起/取消后的下一帧补一个 PointerGone（见上）。
                     pending_gone |= matches!(kind, TouchKind::Up | TouchKind::Cancel);
+                    if matches!(kind, TouchKind::Down) {
+                        last_press = Some(pos);
+                    }
                     pointer(&mut events, kind, egui::PointerButton::Primary, pos, Some(TOUCH_FINGER))
                 }
-                InputEvent::Mouse { kind, button, pos } => pointer(&mut events, kind, button, pos, None),
+                InputEvent::Mouse { kind, button, pos } => {
+                    if matches!(kind, TouchKind::Down) {
+                        last_press = Some(pos);
+                    }
+                    pointer(&mut events, kind, button, pos, None)
+                }
                 InputEvent::Wheel { delta, modifiers } => events.push(egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     delta,
@@ -653,7 +663,22 @@ fn run(surface_id: u64, mut width: u32, mut height: u32, mut dpi: f32, rx: Recei
         // 1. egui 自己的输入控件（各种对话框里的单行/多行框）—— egui 有控件焦点即成立；
         // 2. 文字工具在画布上的就地输入 —— 那是引擎自己的插入符，egui 没有任何控件持有焦点，
         //    只看 `egui_wants_keyboard_input()` 会永远拿到 false（这正是「呼不出虚拟键盘」的原因）。
-        *WANTS_TEXT.lock().unwrap() = ctx.egui_wants_keyboard_input() || app.session.tool_wants_text();
+        // 软键盘只在两种情况下出现：
+        //  ① 文字工具在画布上等输入（引擎自己的插入符，egui 没有控件持有焦点）；
+        //  ② egui 里有控件持有键盘焦点，**而且**那个控件就是用户刚点中的那一个。
+        // ② 的第二半是关键：新建文档面板一打开就自动聚焦名称字段，若照「有人持有焦点」就弹键盘，
+        // 键盘会直接盖住右侧的预设详情。用户去点那个字段时，按下的位置落在它的矩形内，才弹。
+        let wants_text = if app.session.tool_wants_text() {
+            true
+        } else if ctx.egui_wants_keyboard_input() {
+            match (last_press, ctx.memory(|m| m.focused())) {
+                (Some(pos), Some(id)) => ctx.read_response(id).is_some_and(|r| r.rect.expand(6.0).contains(pos)),
+                _ => false,
+            }
+        } else {
+            false
+        };
+        *WANTS_TEXT.lock().unwrap() = wants_text;
 
         let jobs = ctx.tessellate(output.shapes, output.pixels_per_point);
 

@@ -77,6 +77,13 @@ struct Index {
   @State imeValue: string = '';
   @State showIme: boolean = false;
   private imeActive: boolean = false;
+  /**
+   * 最后一次触点时间（毫秒）。用来区分「引擎自己把焦点给了文本框」和「用户点了文本框」：
+   * 新建文档面板一打开就自动聚焦名称字段，如果照单弹键盘，键盘会挡住右侧的预设详情。
+   */
+  private lastTouchMs: number = 0;
+  /** 上次兜底收键盘的时间，避免每帧都发 IPC。 */
+  private lastHideMs: number = 0;
   /** 修饰键按下状态（getModifierKeyState 在部分场景返回 undefined，自己跟踪更可靠）。 */
   private ctrlDown: boolean = false;
   private shiftDown: boolean = false;
@@ -662,34 +669,43 @@ struct Index {
     } catch (err) {
       return;
     }
-    if (wants === this.imeActive) {
-      return;
-    }
-    this.imeActive = wants;
-    this.showIme = wants;
     if (!wants) {
-      this.imeValue = '';
-    }
-    try {
-      if (wants) {
-        // 主路径 50ms、兜底 240ms：个别机型首帧还没完成布局，一次请求会被丢掉
-        this.focusIme(50);
-        this.focusIme(240);
-      } else {
-        // 只把焦点挪走并移除隐藏输入框，鸿蒙不会自己收键盘 —— 例如新建文档面板关了、
-        // 或者离开文字工具之后，输入法会一直浮在那里挡住界面。必须显式结束输入会话。
+      // 引擎不需要文字输入：收起键盘。这里**不能**只在状态翻转时收一次 —— 隐藏输入框被移除后
+      // 系统面板可能还留在屏幕上（那时再 stopInputSession 会报 12800003「编辑框未聚焦」），
+      // 于是每 500ms 兜底收一次，直到面板真的下去。
+      if (this.imeActive) {
+        this.imeActive = false;
+        this.showIme = false;
+        this.imeValue = '';
+      }
+      if (Date.now() - this.lastHideMs > 500) {
+        this.lastHideMs = Date.now();
         try {
-          inputMethod.getController().stopInputSession().catch((err: BusinessError) => {
-            console.warn('[VectorCraft] 收起输入法失败: ' + JSON.stringify(err));
-          });
+          this.getUIContext().getFocusController().requestFocus('vc_root');
+        } catch (err) {
+          console.warn('[VectorCraft] 归还焦点失败: ' + JSON.stringify(err));
+        }
+        try {
+          inputMethod.getController().hideSoftKeyboard().catch(() => {});
         } catch (err) {
           console.warn('[VectorCraft] 收起输入法异常: ' + JSON.stringify(err));
         }
-        this.getUIContext().getFocusController().requestFocus('vc_root');
       }
-    } catch (err) {
-      console.error('[VectorCraft] 切换 IME 焦点失败: ' + JSON.stringify(err));
+      return;
     }
+    if (this.imeActive) {
+      return;
+    }
+    // 只有用户刚点过界面才弹键盘：新建文档面板一打开就会自动聚焦名称字段，
+    // 那不是用户点的，弹出来只会挡住右侧的预设详情。
+    if (Date.now() - this.lastTouchMs > 500) {
+      return;
+    }
+    this.imeActive = true;
+    this.showIme = true;
+    // 主路径 50ms、兜底 240ms：个别机型首帧还没完成布局，一次请求会被丢掉
+    this.focusIme(50);
+    this.focusIme(240);
   }
 
   /** 修饰键自己跟踪：getModifierKeyState 在某些场景返回 undefined。 */
@@ -885,6 +901,9 @@ struct Index {
           if (!this.started) {
             return;
           }
+          // 只有「按下」算点击。手指一动就是画布手势（拖拽绘制/框选/平移），
+          // 画图时焦点可能落到右侧数值框上，那不该把软键盘顶上来。
+          this.lastTouchMs = event.type === TouchType.Move ? 0 : Date.now();
           const t: TouchObject | undefined =
             event.touches.length > 0 ? event.touches[0] : event.changedTouches[0];
           if (!t) {

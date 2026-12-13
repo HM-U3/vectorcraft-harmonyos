@@ -1,6 +1,16 @@
 --- a/crates/ui-egui/src/canvas/home.rs
 +++ b/crates/ui-egui/src/canvas/home.rs
-@@ -125,10 +125,10 @@
+@@ -34,7 +34,8 @@
+     let templates: Vec<Template> = TEMPLATES
+         .iter()
+         .filter_map(|name| vectorcraft_engine::cmd::newdoc::find(&app.session, name))
+-        .map(|s| Template::new(s.name.clone(), s.name.clone(), s.size_label()).page(s.width, s.height))
++        // 卡片上的名字走词条表，才能跟新建文档面板里的预设名一致（信纸 / 明信片 / 社交方形帖…）
++        .map(|s| Template::new(s.name.clone(), tl!(s.name.as_str()).to_string(), s.size_label()).page(s.width, s.height))
+         .collect();
+     // HarmonyOS 移植：首屏不放社区/站外链接（上架要求去掉站外导流，且这些站点境内打不开）。
+     let links: Vec<StartLink> = Vec::new();
+@@ -125,10 +126,10 @@
              for skill in SKILLS {
                  let card = Stack::new().surface(SurfaceKind::Raised).pad(Pad::Regular).gap(Gap::Stack).fill_width();
                  let _ = card.show(ui, |ui, _| {
