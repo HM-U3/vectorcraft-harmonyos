@@ -50,8 +50,12 @@ CHECKS = [
     ("P3", "关掉自动切触控工作区", HOST, [
         "session.prefs.touch_workspace = false;",
     ], []),
+    # 两路都要看：文字工具在画布上的插入符（egui 没有控件持有焦点）+ egui 自己聚焦的输入框；
+    # 后者还要求「按下的位置落在焦点控件里」，否则面板自动聚焦就会把键盘顶上来。
     ("P4", "软键盘看两路输入（egui 控件 + 文字工具插入符）", HOST, [
-        "ctx.egui_wants_keyboard_input() || app.session.tool_wants_text()",
+        "app.session.tool_wants_text()",
+        "ctx.egui_wants_keyboard_input()",
+        "ctx.read_response(id).is_some_and(|r| r.rect.expand(6.0).contains(pos))",
     ], []),
     ("P5", "滚轮只取反 Y", EUI, [
         "native.wheel(dx * 2.6, -dy * 2.6",
