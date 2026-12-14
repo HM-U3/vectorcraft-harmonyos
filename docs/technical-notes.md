@@ -496,3 +496,74 @@ PhotoCraft 2.0 已经验证「Rust 直接画 XComponent」这条路可行，Vect
 | 触摸 | 首页按钮、快速新建、文档对话框、外壳侧栏、最近文件面板均可点 |
 | 系统能力 | 点「打开」弹出系统文件选择器且后缀过滤为 `.svg` |
 | 体积 | `libvectorcraft_native.so` strip 后 78 MB；HAP 82 MB |
+
+## 9. 构建常见问题（原 README 第十节，2026-12-14 挪到这里）
+
+**Q：打开工程报「hvigor 配置的 modelVersion（未配置）与 ohpm 配置的 modelVersion(6.1.0) 不一致」**
+
+工程根目录必须有 `hvigor/hvigor-config.json5`，其中 `modelVersion` 要与根 `oh-package.json5`
+的 `modelVersion` **完全一致**（允许范围 5.0.0 ~ 6.1.1）。本仓库两处都写 `6.1.0`，
+对应 DevEco Studio 6.1.x / hvigor 6.24.4。若本机 IDE 版本不同，两个文件要一起改：
+
+```json5
+// hvigor/hvigor-config.json5
+{ "modelVersion": "6.1.0", /* ... */ }
+
+// oh-package.json5
+{ "modelVersion": "6.1.0", /* ... */ }
+```
+
+改完执行 `File → Sync Project with Hvigor`（命令行等价于 `hvigorw --sync`）即可。
+
+**Q：编译报 `Argument of type 'Alignment' is not assignable to parameter of type 'HorizontalAlign'`**
+
+`Column.alignItems()` 的交叉轴是水平方向，只接受 `HorizontalAlign`；`Alignment` 只能用于
+`Stack.alignContent()` 或通用 `.align()`。本工程已在 2026-10-17 全面修正。
+
+**Q：安装报 `9568320 no signature file`，但我已经点了「自动签名」**
+
+两个原因叠在一起：
+
+1. 仓库里的 `build-profile.json5` 出于开源考虑是**清空签名**的状态（`signingConfigs: []`），
+   直接打包得到的是未签名 HAP。
+2. 即便点了自动签名，DevEco 也**只写 `signingConfigs` 数组，不写 `products[0]` 里的
+   `"signingConfig": "default"` 绑定** —— 缺这一行，`SignHap` 只打一条 WARN 就跳过。
+
+仓库带了一个开关脚本，把这两件事一起管掉：
+
+```bash
+python tools/local-signing.py on       # 装真机前：恢复签名，并自动补上 products 绑定
+python tools/local-signing.py status   # 查看：有没有证书、有没有绑定、备份在不在
+python tools/local-signing.py off      # 提交前：备份并清空，避免证书与口令被推上仓库
+```
+
+首次使用前先在 `File → Project Structure → Signing Configs` 勾选
+`Automatically generate signature` 并 Apply，生成一套本机证书。`off` 会把当前配置备份到
+`build-profile.local-signing.json5`（已在 `.gitignore` 中忽略）。
+
+## 10. 目录结构
+
+```
+vectorcraft-harmonyos/
+├── AppScope/                            应用级配置（bundleName / 版本 / 图标）
+├── entry/                               主模块（HAP）
+│   └── src/main/
+│       ├── module.json5                 deviceTypes: phone / tablet / 2in1
+│       ├── ets/
+│       │   ├── entryability/EntryAbility.ets   入口：状态初始化、页面加载、窗口尺寸监听
+│       │   ├── common/Constants.ets            常量（布局断点、AppStorage 键、状态枚举）
+│       │   ├── pages/Index.ets                 主页面：XComponent 原生渲染 + 自适应原生外壳
+│       │   └── pages/Help.ets                  内置「使用说明」页
+│       ├── resources/                  图标（分层图）、界面 SVG 图标、深色主题色
+│       └── libs/arm64-v8a/             引擎本体（本地放置，不入库）
+├── engine/vectorcraft-ohos/            鸿蒙原生宿主（cdylib，上游没有这个目录）
+├── tools/
+│   ├── build_engine_zh/                引擎重编译配方（补丁 / 字体子集 / OFL 许可）
+│   ├── build_engine_native/            原生引擎交叉编译脚本（build_ohos.sh）
+│   ├── check-before-publish.py         提交前自查（签名路径、口令、本机绝对路径）
+│   ├── check-market-ready.py           上架前自查（bundleName/权限/签名类型/图标/引擎库）
+│   └── local-signing.py                本地签名开关（on / off / status）
+├── docs/                               技术笔记、补丁核对、上架流程、隐私说明、截图
+├── LICENSE-MIT / LICENSE-APACHE
+└── hvigor/ · build-profile.json5 · hvigorfile.ts · oh-package.json5 · code-linter.json5
+```
