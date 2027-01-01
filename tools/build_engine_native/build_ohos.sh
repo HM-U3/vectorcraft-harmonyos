@@ -46,7 +46,7 @@ fi
 SRC="$(cd "$SRC" && pwd)"
 
 SDK="${OHOS_SDK:-D:/ohsdk/default/openharmony}"
-HVIGOR="${HVIGOR:-D:/DevEco Studio/tools/hvigor/bin/hvigorw.bat}"
+HVIGOR="${HVIGOR:-C:/Program Files/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw.bat}"
 TARGET=aarch64-unknown-linux-ohos
 NDK="$SDK/native"
 
