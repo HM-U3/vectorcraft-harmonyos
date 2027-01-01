@@ -91,11 +91,11 @@ DevEco：`Build → Build Hap(s)/APP(s) → Build APP(s)`，**Product 选 `marke
 
 ```bash
 # 装机自测（调试证书）
-node "D:/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
+node "C:/Program Files/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
   --mode project -p product=default -p buildMode=debug assembleHap --no-daemon
 
 # 上架（发布证书）
-node "D:/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
+node "C:/Program Files/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw.js" \
   --mode project -p product=market -p buildMode=release assembleApp --no-daemon
 ```
 

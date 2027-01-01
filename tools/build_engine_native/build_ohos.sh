@@ -15,9 +15,9 @@
 #
 # 环境变量：
 #   OHOS_SDK   DevEco SDK 的 openharmony 目录
-#              （默认 "D:/ohsdk/default/openharmony"；D:/ohsdk 是指向 "D:/DevEco Studio/sdk"
+#              （默认 "D:/ohsdk/default/openharmony"；本机 SDK 现位于 "C:/Program Files/Huawei/DevEco Studio/sdk"，/d/ohsdk 仍保留
 #               的目录联接，SDK 路径带空格会让 cc-rs 把 --sysroot 切碎）
-#   HVIGOR     hvigorw 路径（默认 "D:/DevEco Studio/tools/hvigor/bin/hvigorw.bat"）
+#   HVIGOR     hvigorw 路径（默认 "C:/Program Files/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw.bat"）
 set -euo pipefail
 
 APP="$(cd "$(dirname "$0")/../.." && pwd)"
