@@ -140,6 +140,29 @@ HOST_025 = [
     ], []),
 ]
 
+# 0.27 的适配（同样是"没它编不过 / 退回英文"的点）
+HOST_027 = [
+    # 0.27 的 ui-egui 多开了一个 craft feature `tablet`，宿主的 feature 必须与它完全一致。
+    ("P21", "宿主 Cargo.toml 跟着上游开 tablet feature", "engine/vectorcraft-ohos/Cargo.toml", [
+        '"tablet"',
+        '"tablet"',
+    ], []),
+    # 0.27 新增的 vectorcraft-cut 会拉进 serialport → nix 0.26.4，nix 不认 target_env="ohos"。
+    ("P22", "OHOS 依赖补丁：修补过的 nix 0.26.4 注入上游 Cargo.toml", "tools/apply-ohos-deps.py", [
+        'engine', 'patches', 'nix-0.26.4-ohos',
+        'nix = { path = "patches/nix-0.26.4-ohos" }',
+        '[patch.crates-io]',
+    ], []),
+    ("P22b", "构建脚本每次编译前都应用 OHOS 依赖补丁", "tools/build_engine_native/build_ohos.sh", [
+        'python "$DEP_TOOL" "$SRC"',
+    ], []),
+    # 0.27 起上游带 rust-toolchain.toml 钉死 1.100.0（只有 msvc，没有 OHOS 目标），必须覆盖。
+    ("P23", "构建脚本覆盖 rust-toolchain.toml 的工具链", "tools/build_engine_native/build_ohos.sh", [
+        "RUSTUP_TOOLCHAIN",
+        "stable-x86_64-pc-windows-gnu",
+    ], []),
+]
+
 # 配置类：只提示，不算未通过（换台机器 clone 下来本来就是另一套配置）
 SOFT_CHECKS = [
     ("C1", "单工程双 product（本机签名版）", PROFILE, ["\"market\"", "applyToProducts"], []),
@@ -197,6 +220,8 @@ def main(argv):
     for item in CHECKS:
         results.append(check(item, verbose))
     for item in HOST_025:
+        results.append(check(item, verbose))
+    for item in HOST_027:
         results.append(check(item, verbose))
 
     # 光有 excludes 还不够：libs 目录里真的躺了一套 x86_64 才会被打进包。

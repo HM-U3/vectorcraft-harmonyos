@@ -89,6 +89,11 @@ if ! command -v cargo >/dev/null 2>&1 && [[ -x "$HOME/.cargo/bin/cargo" ]]; then
   export PATH="$HOME/.cargo/bin:$PATH"
 fi
 
+# 0.27 起上游加了 rust-toolchain.toml，把工具链钉在 1.100.0（只有 msvc 版、没有 OHOS 目标）。
+# 交叉编译必须用装了 aarch64-unknown-linux-ohos 的 gnu 工具链；rustup 认这个环境变量优先于
+# 目录里的 rust-toolchain.toml。
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable-x86_64-pc-windows-gnu}"
+
 # 宿主 crate 随本仓库一起维护（engine/vectorcraft-ohos），编译前铺进上游源码树。
 # 上游没有这个目录 —— 它是本项目新写的，所以必须从这里同步过去，改代码也改这边。
 #
@@ -124,6 +129,13 @@ if [[ "$STRIP_ONLY" == "0" ]]; then
   ZH_TOOL="$(cd "$(dirname "$0")/../.." && pwd)/tools/apply-zh-extra.py"
   if [[ -f "$ZH_TOOL" ]]; then
     python "$ZH_TOOL" "$SRC"
+  fi
+
+  # 0.27 依赖修补：serialport → nix 0.26.4 不认 target_env="ohos"，用 engine/patches 里
+  # 的副本替换（把 musl 判定扩到 ohos），并在工作区 Cargo.toml 的 [patch.crates-io] 挂上。
+  DEP_TOOL="$(cd "$(dirname "$0")/../.." && pwd)/tools/apply-ohos-deps.py"
+  if [[ -f "$DEP_TOOL" ]]; then
+    python "$DEP_TOOL" "$SRC"
   fi
 
   if ! rustup target list --installed | grep -qx "$TARGET"; then

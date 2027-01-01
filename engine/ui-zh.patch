@@ -1,16 +1,16 @@
 --- a/crates/ui-egui/src/canvas/home.rs
 +++ b/crates/ui-egui/src/canvas/home.rs
-@@ -34,7 +34,8 @@
-     let templates: Vec<Template> = TEMPLATES
+@@ -35,7 +35,8 @@
+     let mut templates: Vec<Template> = TEMPLATES
          .iter()
          .filter_map(|name| vectorcraft_engine::cmd::newdoc::find(&app.session, name))
 -        .map(|s| Template::new(s.name.clone(), s.name.clone(), s.size_label()).page(s.width, s.height))
 +        // 卡片上的名字走词条表，才能跟新建文档面板里的预设名一致（信纸 / 明信片 / 社交方形帖…）
 +        .map(|s| Template::new(s.name.clone(), tl!(s.name.as_str()).to_string(), s.size_label()).page(s.width, s.height))
          .collect();
-     // HarmonyOS 移植：首屏不放社区/站外链接（上架要求去掉站外导流，且这些站点境内打不开）。
-     let links: Vec<StartLink> = Vec::new();
-@@ -125,10 +126,10 @@
+     // The card shows an upright page, as Letter's does; the dialog it opens sets the size.
+     templates.push(Template::new(NEW_DIALOG_CARD, tl!("More Settings"), tl!("Custom size and units")).page(612.0, 792.0));
+@@ -132,10 +133,10 @@
              for skill in SKILLS {
                  let card = Stack::new().surface(SurfaceKind::Raised).pad(Pad::Regular).gap(Gap::Stack).fill_width();
                  let _ = card.show(ui, |ui, _| {
@@ -25,7 +25,7 @@
                          }
 --- a/crates/ui-egui/src/panels/learn.rs
 +++ b/crates/ui-egui/src/panels/learn.rs
-@@ -166,7 +166,7 @@
+@@ -169,7 +169,7 @@
          let Some((skill, ring)) = rings.iter().find(|(s, _)| s.id == *key) else { return row };
          let count = format!("{}/{}", ring.done, ring.total);
          let named = format!("{} {count}", tl!("Finished"));
@@ -34,7 +34,7 @@
      });
      let pick = picked(out.events);
      let reset = !app.ui.learn_progress.is_empty() && clicked(&Button::new(tl!("Reset progress")).show(ui));
-@@ -179,17 +179,17 @@
+@@ -182,17 +182,17 @@
  
  /// A skill's title and its tutorials, each finished one with a check mark.
  fn tutorial_list(app: &mut VectorcraftApp, ui: &mut Ui, skill: &'static catalog::Skill) {
@@ -56,7 +56,7 @@
      });
      if let Some(id) = picked(out.events) {
          run(app, "learn.show", json!({ "tutorial": id }));
-@@ -201,7 +201,7 @@
+@@ -204,7 +204,7 @@
  /// (`learn.markStep`). The tool's name in a step is a link that shows where the tool is
  /// (`learn.locateTool`).
  fn steps(app: &mut VectorcraftApp, ui: &mut Ui, tutorial: &'static catalog::Tutorial) {
@@ -65,7 +65,7 @@
      let markable = app.ui.learn_practice.opened.contains(&tutorial.id) && !app.ui.learn_progress.is_finished(tutorial.id);
      let mut locate = None;
      let mut marked = None;
-@@ -239,6 +239,13 @@
+@@ -242,6 +242,13 @@
  /// activated, by a click or by Enter or Space with the keyboard focus on it. The Learn panel and
  /// Discover show steps with it.
  pub(crate) fn step_text(ui: &mut Ui, step: &catalog::Step) -> bool {
@@ -79,7 +79,7 @@
      match (step.tool, step.tool_name()) {
          // PLAN: assumed `Link::in_sentence(before, after)` (dp.R2, document-panels-w4).
          (Some(_), Some((before, name, after))) => {
-@@ -275,7 +282,7 @@
+@@ -278,7 +285,7 @@
                      if clicked(&Button::new(tl!("Next Up")).show(ui)) {
                          pick = Some(("learn.next", params.clone()));
                      }

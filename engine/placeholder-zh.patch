@@ -1,6 +1,6 @@
 --- a/crates/engine/src/cmd/typemenu.rs
 +++ b/crates/engine/src/cmd/typemenu.rs
-@@ -1478,8 +1478,24 @@
+@@ -1547,8 +1547,24 @@
  design is settled. Every line is only a stand-in that shows size, rhythm and colour. Headlines, captions and body text all \
  start as rough drafts like this one. Keep going until the frame is full and the page feels balanced.";
  
@@ -25,7 +25,7 @@
      // When filling leaves every object as it was, the document and its undo history stay as they
      // are.
      super::overprint::edit_counted(s, "Fill with Placeholder Text", |d| {
-@@ -1487,7 +1503,7 @@
+@@ -1556,7 +1572,7 @@
          for id in &ids {
              if let Some(NodeKind::Text(t)) = d.node_mut(*id).map(|n| &mut n.kind) {
                  let before = t.clone();
@@ -34,7 +34,7 @@
                  changed += usize::from(*t != before);
              }
          }
-@@ -1499,28 +1515,40 @@
+@@ -1568,28 +1584,40 @@
  /// Replace `t`'s text with placeholder text in its first style: area type is filled to its frame,
  /// other type gets a sentence (Type › Fill with Placeholder Text, and new type with Preferences ›
  /// Type › Fill New Type Objects With Placeholder Text).
@@ -87,7 +87,7 @@
      t.runs = vec![TextRun { text, style, inline: None }];
 --- a/crates/engine/src/cmd/create.rs
 +++ b/crates/engine/src/cmd/create.rs
-@@ -1057,7 +1057,8 @@
+@@ -1264,7 +1264,8 @@
      }
      t.system_layout = s.doc()?.doc.setup.system_layout;
      if bool_or(p, "placeholder", false) {
@@ -99,7 +99,7 @@
          super::typecmd::refresh_bounds(&mut t);
 --- a/crates/engine/src/cmd/textedit.rs
 +++ b/crates/engine/src/cmd/textedit.rs
-@@ -1867,7 +1867,8 @@
+@@ -1897,7 +1897,8 @@
      }
      t.system_layout = s.doc()?.doc.setup.system_layout;
      if bool_or(p, "placeholder", false) {

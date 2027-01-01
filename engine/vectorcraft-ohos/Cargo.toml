@@ -24,6 +24,7 @@ vectorcraft-text = { workspace = true }
 # 宿主要实现这个 trait，并换到 `VectorcraftApp.host` 上。
 # 每帧的驱动也挪进了 craft 的 `shell::embed`（`VectorcraftApp::logic` 已并入 `app.ui`），
 # 所以 features 与上游 ui-egui 保持一致，别把 shell/window 那套裁掉。
+# 0.27 起上游 ui-egui 多开了 `tablet`，这里也要跟着加（inline table 里不能写注释）。
 craft = { workspace = true, features = [
     "ui",
     "automation",
@@ -45,6 +46,7 @@ craft = { workspace = true, features = [
     "quit",
     "settings",
     "table",
+    "tablet",
     "text",
     "text-find",
     "text-font-picker",

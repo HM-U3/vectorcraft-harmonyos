@@ -169,7 +169,7 @@ python tools/check-local-patches.py
 ## 3.6 中文翻译补全（上架前必做）
 
 上游 0.25 的 `crates/ui-egui/src/i18n/zh-hans.tsv` 只覆盖了菜单和一部分面板。界面里**真正会出现**
-的 577 条 `tl!(...)` 字面量在中文目录里没有条目 —— 缺条目不报错，那句话就继续显示英文。
+的 577 条 `tl!(...)` 字面量在中文目录里没有条目（0.27 又新增约 390 条，已一并补齐） —— 缺条目不报错，那句话就继续显示英文。
 
 | | 改法 | 校验 |
 |---|---|---|
@@ -183,6 +183,21 @@ python tools/check-local-patches.py
 
 **单位名不要翻**：`Unit::label()` 同时用于 `Unit::named()` 反解析（持久化 JSON 里存的就是英文名），
 翻译会破坏读档，所以单位下拉保留 Points/Pixels/Millimeters 这类名称。
+
+## 3.7 0.27 升级适配（2026-12/2027-01，Rust 1.100+）
+
+| # | 项 | 锚点 | 丢了会怎样 |
+|---|---|---|---|
+| P21 | 宿主 craft features 同步 | `engine/vectorcraft-ohos/Cargo.toml` 的 `"tablet"` | 上游约定宿主 features 必须与 `crates/ui-egui` 完全一致；0.27 多开了 `tablet`，漏了可能缺功能或编译不过 |
+| P22 | OHOS 依赖补丁 | `tools/apply-ohos-deps.py` + `engine/patches/nix-0.26.4-ohos/` | 0.27 新增的 vectorcraft-cut → serialport → nix ^0.26；nix 0.26.4 的 cfg 不认 `target_env="ohos"`，`__fsword_t`/`O_FSYNC`/`ST_RELATIME` 全缺 → 编不过。补丁把它的 `musl` 判定扩到 `ohos`（鸿蒙用 musl libc） |
+| P22b | 构建脚本自动注入 | `build_ohos.sh` 调 `python "$DEP_TOOL" "$SRC"` | 只留补丁不注入等于没打；还要在工作区 `Cargo.toml` 的 `[patch.crates-io]` 加 `nix = { path = "patches/nix-0.26.4-ohos" }` |
+| P23 | 工具链覆盖 | `build_ohos.sh` 里 `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu` | 0.27 带 `rust-toolchain.toml` 钉死 `1.100.0`（本机那份是 msvc，没有 aarch64-unknown-linux-ohos 目标，且 MSVC 链接器不在 PATH）→ 编译会在 build script 阶段炸掉。`rustup` 认环境变量优先于目录文件 |
+
+**0.27 的变化清单（对齐时值得知道的）**：
+- 上游 `zh-hans.tsv` 自己没怎么涨，但新功能又加了 **390 条** `tl!(...)` 字面量（Repeater 面板、Create Font、刻字机对话框、PDF 打印、SVG Source、段落面板等）→ 已全部译完并进 `engine/zh-extra.tsv`（现 1341 条，`apply-zh-extra.py` 幂等补上）。
+- `apps/` 多了 `vectorcraft-ql`、`vectorcraft-plugin-worker` 等成员，`Cargo.lock` 必须重算（`cargo fetch` 别带 `--locked`）。
+- `vectorcraft-cut` 的刻字机「发送」在非 wasm 下恒开 `device` feature，鸿蒙上照样编译（所以不能靠关 feature 绕过 nix）。
+- 宿主 `lib.rs` 不用改：`InstallSpec::new`、`embed::install/before_input`、`app.tick/ui/frame_input/ui_language`、`configure_ui_fonts`、`Files` trait（新方法都有默认实现）签名都没变；`WriteIntent` 新增 `Copy` 变体，但宿主 `write()` 不看 intent。
 
 ## 4. 工程配置（不在代码 diff 里，但同样会被"重来一遍"弄丢）
 

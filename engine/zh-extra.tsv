@@ -949,3 +949,393 @@ this is not available here	此处不可用
 {version} passwords can have up to {limit} ASCII characters (PDF 1.7 and later take any)	{version} 密码最多 {limit} 个 ASCII 字符（PDF 1.7 及以上不限）
 {width} × {height}	{width} × {height}
 DDS Options	DDS 选项
+1 copy	1 份
+A continuous arc follows the incoming direction and has only one side	连续圆弧沿进入方向延伸，且只有一侧
+A gradient stop or point must be selected	必须选中一个渐变色标或点
+Absolute Spacing	绝对间距
+Acceleration:	加速度：
+Add Menu Item	添加菜单项
+Add Symbol	添加符号
+Add a symbol to the drawing to use it as a Repeater source.	请在图形中添加一个符号，作为「重复」的源。
+Add to Quick Actions	添加到快速操作
+Address:	地址：
+Adjustment…	调整…
+After Latin Text	拉丁文本之后
+Align by Optical Center	按视觉中心对齐
+All Sources	全部源
+Along Path	沿路径
+Amplitude:	振幅：
+Angled Guide	倾斜参考线
+Arms:	旋臂：
+Arrowhead	箭头
+Artboard Guides with Command + Ruler Drag	按住 Command 拖动标尺创建画板参考线
+Artboard Guides with Ctrl + Ruler Drag	按住 Ctrl 拖动标尺创建画板参考线
+Asset exports would write the same file: {path}. Rename an asset or use subfolders.	资源导出会写入同一个文件：{path}。请重命名资源或使用子文件夹。
+At a Variation of 0, the value does not change.	变化量为 0 时，数值不会改变。
+At least {sent} of {total} bytes had gone out before the send failed; the cutter may still cut what it received.	发送失败前已发出至少 {sent}/{total} 字节；刻字机可能仍会切割已接收的部分。
+Auto Unroll:	自动展开：
+Automatic Render Threads	自动渲染线程
+Backdrop Content	背景内容
+Base X:	基准 X：
+Base Y:	基准 Y：
+Baseline shift	基线偏移
+Before Latin Text	拉丁文本之前
+Bending:	弯曲：
+Black Angle	黑版角度
+Blade Depth:	刀深：
+Blade Offset:	刀偏：
+Blend modes	混合模式
+Boundary	边界
+Bounds measurement reached its work limit. The displayed bounds are approximate.	边界计算达到工作量上限，显示的边界为近似值。
+Bridge Count	桥接数量
+Bridge Placement	桥接位置
+Bridge Width	桥接宽度
+Bridges	桥接
+Browser storage	浏览器存储
+Brush Preview	画笔预览
+By Spacing	按间距
+CMYK colors	CMYK 颜色
+Cancel Opening	取消打开
+Cancel Send	取消发送
+Capitals	大写字母
+Character scaling	字符缩放
+Character styles	字符样式
+Characters fill swatch	字符填色色板
+Checking linked artwork before printing.	打印前正在检查链接图稿。
+Checking the document for the Summary.	正在检查文档以生成摘要。
+Choose Saved Geometry	选择已保存的几何形状
+Choose Symbol	选择符号
+Click to choose a swatch	单击选择色板
+Clipped Content	剪切内容
+Clipping masks	剪切蒙版
+Closing Cut asked the send to stop when {sent} of {total} bytes had been confirmed.	关闭「切割」时在已确认 {sent}/{total} 字节处请求停止发送。
+Closing the connection…	正在关闭连接…
+Color Picker...	颜色拾取器...
+Color panel parameters must be an object or null	颜色面板参数必须是对象或 null
+Color profiles	颜色配置文件
+Color spaces	颜色空间
+Color theme is incomplete because the clipping work limit was reached	已达到剪切工作量上限，颜色主题不完整
+Colorizer	着色方式
+Colorizer:	着色方式：
+Command-Click to Select Objects Behind	按住 Command 单击选择下方对象
+Comments	注释
+Complexity	复杂度
+Concentric	同心
+Connection	连接
+Connection:	连接：
+Content	内容
+Content:	内容：
+Contour Gradient	轮廓渐变
+Copy Geometry	复制几何形状
+Copy Scale:	复制缩放：
+Could not verify linked artwork. Try Print again.	无法校验链接图稿。请重试打印。
+Couldn't save {title} automatically: {error}	无法自动保存 {title}：{error}
+Ctrl-Click to Select Objects Behind	按住 Ctrl 单击选择下方对象
+Custom size and units	自定义尺寸与单位
+Cut Contours	切割轮廓
+Cut Layer	切割图层
+Cut Stroke Swatch	切割描边色板
+Cutter Panel	刻字机面板
+Cutter for This Machine	本机刻字机
+Cutter:	刻字机：
+Cyan Angle	青版角度
+Cycle Sources	循环使用源
+Dashed strokes	虚线描边
+Data Format:	数据格式：
+Decay:	衰减：
+Density:	密度：
+Dispersed	分散
+Distorted	扭曲
+Documents (VectorCraft, PDF, .ai, EPS): on, one locked object updated when the file changes; off, an editable copy of the art.	文档（VectorCraft、PDF、.ai、EPS）：开启时为单个锁定对象，文件更改时自动更新；关闭时为可编辑的图稿副本。
+Edge Length:	边长：
+Edit Quick Actions	编辑快速操作
+Editable EPS	可编辑 EPS
+Editable EPS requires the whole document with one artboard	可编辑 EPS 需要包含整个文档且只有一个画板
+Elbow	折线
+Enter up to eight different sizes from 1 to 1296 pt, separated by commas.	最多输入八个 1 至 1296 pt 的不同字号，用逗号分隔。
+Evenly Along the Path	沿路径均匀分布
+Export outputs would write the same file: {path}. Choose a different destination.	导出会写入同一个文件：{path}。请选择其他目标位置。
+Extent H:	范围高：
+Extent W:	范围宽：
+File or Device:	文件或设备：
+Filename Pattern	文件名模式
+Fill rules	填充规则
+Fill: click to edit the gradient, Shift-click for the color mixer	填色：单击编辑渐变，按住 Shift 单击打开调色器
+First baseline	首行基线
+Fixed Count (0 = Auto):	固定数量（0 = 自动）：
+Fixed Rings (0 = Auto):	固定环数（0 = 自动）：
+Fixed Segment Gap	固定段间隙
+Fixed Segments (0 = Auto):	固定段数（0 = 自动）：
+Fixed Stripes (0 = Auto):	固定条纹数（0 = 自动）：
+Fixed Tile Count	固定平铺数量
+Flip Arc (C)	翻转弧线 (C)
+Follow Preferences	跟随偏好设置
+Force (g):	下压力 (g)：
+Frequency:	频率：
+Geometry	几何形状
+Geometry Name	几何形状名称
+Geometry Preset	几何形状预设
+Geometry Style	几何形状样式
+Geometry:	几何形状：
+Gradient midpoints	渐变中点
+Gradient shapes	渐变形状
+Halton	Halton
+Hammersley	Hammersley
+Hide thumbnails	隐藏缩略图
+Hold Alt to unite a single path	按住 Alt 将单条路径合并
+Ignore Fill Areas	忽略填充区域
+Image clipping	图像剪切
+Image formats	图像格式
+Include an editing copy for other applications. Requires one artboard and the whole document.	包含供其他应用程序使用的编辑副本。需要只有一个画板且包含整个文档。
+Incoming handle	进入手柄
+Inner Turns:	内圈转角：
+Insert at Center	插入到中心
+Inward	向内
+Isolated blending	隔离混合
+Keep Stroke	保留描边
+Knockout groups	挖空组
+Lab colors	Lab 颜色
+Language level:	语言级别：
+Language unavailable	语言不可用
+Last Document State	文档上次状态
+Layer Comp	图层复合
+Leave As Set	保持设置
+Let AI agents use this window	允许 AI 代理使用此窗口
+Linked artwork changed. Review the updated preview before printing.	链接图稿已更改。打印前请查看更新后的预览。
+Linked images	链接图像
+Magenta Angle	品红版角度
+Make Template Repeater	生成模板重复
+Maximum Bridge Spacing	最大桥接间距
+Maximum Scale	最大缩放
+Maximum Tile Size:	最大平铺尺寸：
+Measure Gaps Between	测量间隙对象
+Media loaded: {width} × {length} mm.	已装入介质：{width} × {length} mm。
+Media: {length} mm long.	介质：长 {length} mm。
+Middle Eastern & South Asian Balanced Composer	中东与南亚平衡排版器
+Minimum Dot	最小网点
+Minimum Scale	最小缩放
+Minimum Separation	最小间距
+Minimum Separation:	最小间距：
+Minimum Tile Size:	最小平铺尺寸：
+More Quick Actions	更多快速操作
+Move Earlier	前移
+Move Later	后移
+Move Left	左移
+Move Right	右移
+Multiple fills	多重填充
+Multiple strokes	多重描边
+No comments	无注释
+No document is open.	未打开任何文档。
+No longer aligned to the grid	已不再对齐到网格
+No window	没有窗口
+No window is open.	未打开任何窗口。
+Nodes and Segment Centers	节点和线段中心
+Nothing selected	未选中任何内容
+Objects of an unknown kind	未知类型的对象
+Offset Spiral	偏移螺旋
+Only color mode commands can target the gradient stop popover	只有颜色模式命令才能作用于渐变色标浮窗
+Open a Copy	打开副本
+Open a document to change this panel's size	打开文档以更改此面板大小
+Open a document to edit its SVG source.	打开文档以编辑其 SVG 源码。
+OpenType features	OpenType 特性
+Opening the connection…	正在打开连接…
+Other row height	其他行高
+Outgoing handle	退出手柄
+Outward	向外
+PDF Print (adds printer's marks when chosen)	PDF 打印（选择时会添加印刷标记）
+PPD files are unavailable here. Saved paper settings are used instead.	此处无法使用 PPD 文件，将改用已保存的纸张设置。
+PPD:	PPD：
+Page {n} of {total}	第 {n} 页，共 {total} 页
+Paint of an unknown kind	未知类型的绘制内容
+Panel:	面板：
+Paragraph spacing	段落间距
+Paragraph styles	段落样式
+Paste Geometry	粘贴几何形状
+Path Nodes	路径节点
+Perspective grid hidden.	透视网格已隐藏。
+Pick an alignment point.	请选择对齐点。
+Polygonal Spiral	多边形螺旋
+PostScript	PostScript
+PostScript Printer Descriptions	PostScript 打印机描述
+Print preview updated after linked artwork changed.	链接图稿更改后，打印预览已更新。
+Printer marks are temporarily unavailable in the preview.	预览中暂时无法显示印刷标记。
+Proportional Scaling	等比缩放
+Radial gradients	径向渐变
+Radius (0 = Auto):	半径（0 = 自动）：
+Random Seed:	随机种子：
+Random Sources	随机源
+Randomize	随机化
+Randomize Sources	随机化源
+Read Panel Settings	读取面板设置
+Read the panel settings of the {model}.	读取 {model} 的面板设置。
+Read the panel settings.	读取面板设置。
+Reading the panel settings…	正在读取面板设置…
+Recursion Tiles	递归平铺
+Remove from Quick Actions	从快速操作中移除
+Reopen Warichu Settings after Undo, Redo or a canceled edit.	撤销、重做或取消编辑后，请重新打开「割注设置」。
+Repeater	重复
+Repeater Adjustment	重复调整
+Repeater Style	重复样式
+Repeater Tool	重复工具
+Reset All Preferences…	重置所有偏好设置…
+Reset Quick Actions	重置快速操作
+Return to the original drawing to apply the adjustment.	请返回原图形以应用该调整。
+Return to the original drawing to make the blend.	请返回原图形以创建混合。
+Reversed	反转
+Review the updated preview before printing.	打印前请查看更新后的预览。
+Right-to-left type	从右到左文字
+Ring Shift:	环偏移：
+Ring Spacing:	环间距：
+Rings (0 = Auto):	环数（0 = 自动）：
+Rotate by Path	沿路径旋转
+Rotate by Tone	按色调旋转
+Rotation by Tone	按色调旋转
+Round Sizes	圆角尺寸
+Route	连接线
+SVG Source	SVG 源码
+Sample Colors	采样颜色
+Sample Key Color from Brush Preview	从画笔预览中采样主色
+Save Geometry Preset	保存几何形状预设
+Save Geometry Style	保存几何形状样式
+Save Summary was canceled because the document or an option changed. Press Save Summary… again to save it.	文档或选项已更改，「保存摘要」已取消。请再次点击「保存摘要…」进行保存。
+Saving changes to the file automatically waits until the agent's request ends.	自动保存文件更改会等到代理的请求结束。
+Scale Max:	最大缩放：
+Scale Min:	最小缩放：
+Scale by Percentage…	按百分比缩放…
+Scaled Path	缩放路径
+Scattered	散布
+Screening	加网
+Scroll Sideways with Command + Wheel	按住 Command 滚轮横向滚动
+Scroll Sideways with Ctrl + Wheel	按住 Ctrl 滚轮横向滚动
+Seed	种子
+Segment Angle	线段角度
+Select a Repeater.	请选择一个「重复」对象。
+Select artwork to open a dialog with Map Art	请选择图稿以打开带「贴图」的对话框
+Select at least two objects to blend.	请至少选择两个对象进行混合。
+Select text to change this panel's size	选择文本以更改此面板大小
+Select the shapes to repeat and a path for them to fill, then click Make. Or select the shapes, choose the Repeater tool and click the path.	选择要重复的形状和用于填充的路径，然后单击「生成」；或选择形状，选用「重复」工具后单击路径。
+Sending stopped with {sent} of {total} bytes confirmed.	发送已停止，已确认 {sent}/{total} 字节。
+Sending to a cutter is experimental: it has not been tried on a machine yet.	发送到刻字机为实验性功能：尚未在真机上测试。
+Sending to a cutter needs the desktop app: export the cut file instead.	发送到刻字机需要桌面版应用：请改为导出切割文件。
+Sending: {sent} of {total} bytes.	正在发送：{sent}/{total} 字节。
+Sent {bytes} bytes to the cutter.	已向刻字机发送 {bytes} 字节。
+Sent {bytes} bytes.	已发送 {bytes} 字节。
+Separate the words with commas.	请用逗号分隔各个词。
+Serial Port:	串行端口：
+Set Opacity to {percent}%	将不透明度设为 {percent}%
+Shift X:	X 偏移：
+Shift Y:	Y 偏移：
+Show Black	显示黑版
+Show Cyan	显示青版
+Show Magenta	显示品红版
+Show Single Plates in Black	以黑色显示单个印版
+Show Yellow	显示黄版
+Show all options	显示所有选项
+Show fewer options	显示较少选项
+Side Shape:	侧边形状：
+Size by Edge Length	按边长确定尺寸
+Sizes (pt, comma-separated):	字号（pt，逗号分隔）：
+Skip	跳过
+Smoothing:	平滑度：
+Snapped to a horizontal gridline	已吸附到水平网格线
+Snapped to a vertical gridline	已吸附到垂直网格线
+Snapped to the horizontal and vertical gridlines	已吸附到水平和垂直网格线
+Some files have already been exported. Cancel skips only the remaining files.	部分文件已导出。「取消」只会跳过剩余文件。
+Sources	源
+Sources by Backdrop	按背景内容选择源
+Space X:	X 间距：
+Space Y:	Y 间距：
+Speed (bits per second):	速度（比特/秒）：
+Speed (cm/s):	速度（cm/s）：
+Spinning:	旋转：
+Spot colors	专色
+Standard Balanced Composer	标准平衡排版器
+Stretch:	拉伸：
+Stroke alignment	描边对齐
+Stroke caps	描边端点
+Stroke joins	描边连接
+Stroke: click to edit the gradient, Shift-click for the color mixer	描边：单击编辑渐变，按住 Shift 单击打开调色器
+Stroked type	描边文字
+Sunflower	向日葵
+Superscript and subscript	上标和下标
+Swirling Lines	旋涡线条
+Switch Selection Tools Keeps the Drawing Tool During a Command Hold	按住 Command 时，选择工具切换仍保留当前绘图工具
+Switch Selection Tools Keeps the Drawing Tool During a Ctrl Hold	按住 Ctrl 时，选择工具切换仍保留当前绘图工具
+Switch to object controls to change this panel's size	请切换到对象控件以更改此面板大小
+Tab leaders	制表符前导符
+Tab stops	制表位
+Takes what you type	接受你输入的内容
+Tap a key to run its usual shortcut. Hold it past the delay to run its Hold assignment once. For example, assign Hold V to Direct Selection and tap V for Selection. Hold assignments take priority over temporary tool shortcuts in Preferences › General.	轻点按键运行其常规快捷键；按住超过延迟后运行一次「按住」分配。例如把「按住 V」分配给直接选择，轻点 V 仍为选择工具。按住分配优先于「偏好设置 › 常规」中的临时工具快捷键。
+Text alignment	文本对齐
+Text columns	文本分栏
+Text direction	文本方向
+Text files	文本文件
+Text frames of an unknown kind	未知类型的文本框
+Text insets	文本内边距
+The Artboard and Real World scale fields are hidden.	画板比例和实际比例字段已隐藏。
+The Artboard and Real World scale fields are shown.	画板比例和实际比例字段已显示。
+The PPD's imageable area sets the unprintable edges. The margin applies to a PPD page size without an imageable area.	PPD 的可打印区域决定不可打印的边缘。若 PPD 页面尺寸没有可打印区域，则使用页边距。
+The PPD's printer reads PostScript Level 2.	该 PPD 的打印机支持 PostScript Level 2。
+The SVG Source draft was left out of the save. Open SVG Source to see the issue.	SVG 源码草稿未包含在保存中。请打开「SVG 源码」查看问题。
+The arc preview now follows the changed General preferences.	弧线预览现已跟随更改后的常规偏好设置。
+The color settings changed. Reopen this dialog to continue.	颜色设置已更改。请重新打开此对话框以继续。
+The cutter may have received part of the job before the send failed and may still cut what it received.	发送失败前刻字机可能已收到部分作业，可能仍会切割已接收的内容。
+The cutter may still cut what it received.	刻字机可能仍会切割已接收的内容。
+The dictionary must be UTF-8 text	词典必须是 UTF-8 文本
+The dictionary text is too large	词典文本过大
+The document check finished. The Summary lists its warnings.	文档检查完成。摘要中列出了警告。
+The document is still open because its SVG Source draft is unsaved. Open SVG Source to review the draft.	文档因其 SVG 源码草稿尚未保存而仍保持打开。请打开「SVG 源码」查看草稿。
+The drawing dragged from changed through Undo or Redo.	拖拽来源图形因撤销或重做而发生了更改。
+The gradient changed while the Color Picker was open. Reopen this dialog to continue.	颜色拾取器打开期间渐变已更改。请重新打开此对话框以继续。
+The gradient stop popover target has changed	渐变色标浮窗的目标已更改
+The original will stay in place and may be offered again. Use Save As to keep your changes.	原文件将保持原位，并可能再次提示。请使用「另存为」保存你的更改。
+The setting's place in the cutter's panel list, from 0.	该设置在刻字机面板列表中的位置，从 0 开始。
+The swatch no longer exists.	该色板已不存在。
+The target must be gradientStop	目标必须是 gradientStop
+The text changed. Reopen this dialog to continue.	文本已更改。请重新打开此对话框以继续。
+The window is not ready to ask about replacing files. Try again.	窗口尚未准备好询问是否替换文件。请重试。
+These apply when the Printer is PostScript File.	这些选项在打印机为「PostScript 文件」时生效。
+These options take effect when View › Snap to Glyph is on.	这些选项在「视图 › 吸附到字形」开启时生效。
+This PDF can also open with its text as outlines, which keep the shapes of the fonts it embeds (Preferences › File Handling › Import PDF Text As).	此 PDF 也可以将文字作为轮廓打开，轮廓会保留其内嵌字体的字形（偏好设置 › 文件处理 › 导入 PDF 文字为）。
+This file's layer comps can't be read: its layers come in as the file stores them.	无法读取此文件的图层复合：图层将按文件存储的原样导入。
+Threaded type	串接文字
+Tone Rotation:	色调旋转：
+Tool Condition:	工具条件：
+Top, Bottom and Sides	顶部、底部和侧边
+Tracing images and comparing fonts…	正在描摹图像并比较字体…
+Tracing images…	正在描摹图像…
+Transparency Grid Preview	透明网格预览
+Twirl Rate	旋转速率
+Twirl:	旋转：
+Type on a path	路径文字
+Underline and strikethrough	下划线和删除线
+Use Mojikumi Preset Spacing	使用标点挤压预设间距
+Use Selected Template Group	使用选定的模板组
+Variable Width Profile: {profile}	可变宽度配置文件：{profile}
+Variable font axes	可变字体轴
+Vector Quality:	矢量品质：
+VectorCraft Workspace	VectorCraft 工作区
+Vertical First	纵向优先
+Vertical Shear	垂直切变
+Vertical alignment	垂直对齐
+Wait for the canceled cutter operation to finish.	请等待已取消的刻字机操作完成。
+Wait for the cutter panel request to finish before exporting a cut file.	请等待刻字机面板请求完成后再导出切割文件。
+Waiting for the cutter to be ready…	正在等待刻字机就绪…
+Waiting for the cutter to find the registration marks…	正在等待刻字机识别套准标记…
+Waves	波浪
+While Let AI agents use this window and Allow Agent Control are on, AI apps on this computer can use this window through vectorcraft-cli mcp. Agents open and save files only in their agent folders, by default Documents/ArtCraft/Agents/VectorCraft.	当「允许 AI 代理使用此窗口」和「允许代理控制」开启时，本机上的 AI 应用可通过 vectorcraft-cli mcp 使用此窗口。代理只能在其代理文件夹中打开和保存文件，默认为「文档/ArtCraft/Agents/VectorCraft」。
+Workspace Options	工作区选项
+Write Panel Settings	写入面板设置
+Writing the panel settings…	正在写入面板设置…
+Wrote the panel settings to the cutter.	已将面板设置写入刻字机。
+Wrote {bytes} bytes to {file}.	已向 {file} 写入 {bytes} 字节。
+Y places the cut down from the media's top edge. CAMM-GL III writes Y up from the cut's bottom edge, so Y does not move the cut in the file: the cut starts at the origin set on the machine.	Y 表示从介质上边缘向下的切割位置。CAMM-GL III 从切割下边缘向上写入 Y，因此 Y 不会在文件中移动切割位置：切割从机器上设定的原点开始。
+Yellow Angle	黄版角度
+ZigZag	锯齿
+a shortcut can't be a mouse button	快捷键不能设为鼠标按键
+copies	份
+no such asset {id}	没有此资源 {id}
+not a valid value	不是有效值
+{well}, double-click for the Color Picker	{well}，双击打开颜色拾取器
+“{name}” is already in use. Choose another name or change the save options.	“{name}”已被使用。请换一个名称或更改保存选项。
+“{name}” is too long. Choose another name or change the save options.	“{name}”过长。请换一个名称或更改保存选项。
